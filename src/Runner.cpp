@@ -15,7 +15,7 @@ class Runner {
     }
 
     // Constructor based on specified engines
-    Runner(ChessEngine engine1, ChessEngine engine2, GameState state) {
+    Runner(ChessEngine engine1, ChessEngine engine2) {
         engines[0] = engine1;
         engines[1] = engine2;
         // need to load game state
@@ -34,8 +34,18 @@ class Runner {
 
 
 int main (int argc, char* argv[]) {
-    Runner runner = Runner(); // modify this line to take command line args for running engine with different configurations
-    // create engines based on parameters
+    if (argc != 3) {
+        std::cout << "Usage: ./Runner <engine1 depth> <engine2 depth>" << std::endl;
+        return 1;
+    }
+
+    int depth1 = std::stoi(argv[1]);
+    int depth2 = std::stoi(argv[2]);
+
+    ChessEngine engine1 = ChessEngine(depth1);
+    ChessEngine engine2 = ChessEngine(depth2);
+
+    Runner runner = Runner(engine1, engine2);
     runner.run();
     return 0;
 };
