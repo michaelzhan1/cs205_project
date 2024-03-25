@@ -7,6 +7,10 @@
 
 class GameState {
  public:
+  //Constructors
+  GameState();
+  GameState(const GameState &g);
+
   //Board
   char ** getBoard();
   void setBoard(char ** b) { board = b; }
@@ -42,6 +46,8 @@ class GameState {
   uint64_t bb_bp, bb_br, bb_bn, bb_bb, bb_bk, bb_bq;
   uint64_t bb_wp, bb_wr, bb_wn, bb_wb, bb_wk, bb_wq;
   uint64_t boardHash;
+  void bb2board();
+  void board2bb();
   
   //State variables
   int currPlayer = 0;
