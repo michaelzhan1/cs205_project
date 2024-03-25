@@ -18,6 +18,12 @@ class GameState {
   bool getGameOver() { return gameOver; }
   void setGameOver() { gameOver = true; }
 
+  bool getWhiteInCheck() { return whiteInCheck; }
+  void setWhiteInCheck(bool inCheck) { whiteInCheck = inCheck; }
+
+  bool getBlackInCheck() { return blackInCheck; }
+  void setBlackInCheck(bool inCheck) { blackInCheck = inCheck; }
+  
   double getWhiteScore() { return whiteScore; }
   void setWhiteScore(double score) { whiteScore = score;}
 
@@ -40,6 +46,8 @@ class GameState {
   //State variables
   int currPlayer = 0;
   bool gameOver = false;
+  bool whiteInCheck;
+  bool blackInCheck;
   double whiteScore;
   double blackScore;
 
