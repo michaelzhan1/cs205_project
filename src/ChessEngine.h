@@ -1,10 +1,10 @@
-#include GameState.h
+#include "GameState.h"
 
 class ChessEngine
 {
 private:
-    int depth;
-
+    int depth_;
+    GameState state_;
     // other metaparams?
 
     
@@ -12,11 +12,14 @@ private:
 
 public:
     // Constructor
-    ChessEngine(int depth);
+    ChessEngine(int depth_);
+
+    // Destructor
+    ~ChessEngine();
 
 
     GameState getState();
-    void setState(GameState state);
+    void setState(GameState state_);
 
 
     void compChildren(GameState game);
