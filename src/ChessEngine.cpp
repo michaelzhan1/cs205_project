@@ -3,11 +3,11 @@
 
 GameState getState() // return state of engine
 {
-    return state;
+    return state_;
 }
 
 void setState(GameState newState) // set state of engine
 {
-    state = newState;
+    state_ = newState;
 }
 
