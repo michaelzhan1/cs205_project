@@ -33,7 +33,10 @@ class GameState {
 
   double getBlackScore() { return blackScore; }
   void setBlackScore(double score) { blackScore = score;}
-  
+
+  void makeMove(int xStart, int yStart, int xEnd, int yEnd);
+
+  //Tree
   GameState * getParent() { return parent; }
   GameState setParent(GameState p) { return p; }
 
@@ -50,7 +53,7 @@ class GameState {
   void board2bb();
   
   //State variables
-  int currPlayer = 0;
+  int currPlayer = 0; // White = 0
   bool gameOver = false;
   bool whiteInCheck;
   bool blackInCheck;
