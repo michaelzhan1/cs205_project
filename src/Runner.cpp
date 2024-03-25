@@ -37,4 +37,5 @@ int main (int argc, char* argv[]) {
     Runner runner = Runner(); // modify this line to take command line args for running engine with different configurations
     // create engines based on parameters
     runner.run();
+    return 0;
 };
