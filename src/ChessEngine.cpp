@@ -45,7 +45,57 @@ void ChessEngine::compChildren(GameState game) {
 }
 
 double ChessEngine::scorePosition(GameState game) {
-    // TODO
+    // naive score position that counts material
+    int pawn = 1;
+    int knight = 3;
+    int bishop = 3;
+    int rook = 5;
+    int queen = 9;
+
+    double whiteScore = 0;
+    double blackScore = 0;
+
+    char ** board = game.getBoard();
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            // ISSUE: may need to change uppercase and lowercase
+            switch (board[i][j]) {
+                case 'P':
+                    whiteScore += pawn;
+                    break;
+                case 'N':
+                    whiteScore += knight;
+                    break;
+                case 'B':
+                    whiteScore += bishop;
+                    break;
+                case 'R':
+                    whiteScore += rook;
+                    break;
+                case 'Q':
+                    whiteScore += queen;
+                    break;
+                case 'p':
+                    blackScore += pawn;
+                    break;
+                case 'n':
+                    blackScore += knight;
+                    break;
+                case 'b':
+                    blackScore += bishop;
+                    break;
+                case 'r':
+                    blackScore += rook;
+                    break;
+                case 'q':
+                    blackScore += queen;
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+    return whiteScore - blackScore;
 }
 
 GameState ChessEngine::eval() {
