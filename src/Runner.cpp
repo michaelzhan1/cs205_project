@@ -26,7 +26,7 @@ class Runner {
     }
     
     void run() {
-        while (!state.isGameOver()) {
+        while (!state.getGameOver()) {
             // game logic
         }
     }

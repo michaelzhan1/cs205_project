@@ -7,28 +7,22 @@ private:
     GameState state_;
     // other metaparams?
 
-    
-
-
 public:
     // Constructor
-    ChessEngine(int depth_);
+    ChessEngine();
+    ChessEngine(int depth);
 
     // Destructor
     ~ChessEngine();
 
-
+    // Getters and Setters
+    int getDepth();
+    void setDepth(int depth);
     GameState getState();
-    void setState(GameState state_);
+    void setState(GameState state);
 
-
-    void compChildren(GameState game);
-
-    
-    GameState eval();
-
-
-    
-
-
+    // Methods
+    void compChildren(GameState game); // set children attribute in GameState instance
+    double score(GameState game); // score the current game state (leaf nodes)
+    GameState eval(); // run the actual minimax algorithm
 };

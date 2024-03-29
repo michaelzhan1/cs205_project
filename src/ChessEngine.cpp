@@ -1,22 +1,34 @@
 #include "ChessEngine.h"
 #include <iostream>
 
-GameState(int depth) {
-    depth_ = depth;
-    std::cout << "Engine Born" << std::endl;
+ChessEngine::ChessEngine() {
+    depth_ = 3;
+    state_ = GameState();
+    std::cout << "Engine born with default depth " << depth_ << std::endl;
 }
 
-~GameState() {
+ChessEngine::ChessEngine(int depth) {
+    depth_ = depth;
+    state_ = GameState();
+    std::cout << "Engine born with depth " << depth_ << std::endl;
+}
+
+ChessEngine::~ChessEngine() {
     std::cout << "Engine Killed" << std::endl;
 }
 
+int ChessEngine::getDepth() {
+    return depth_;
+}
 
-GameState getState() // return state of engine
-{
+void ChessEngine::setDepth(int depth) {
+    depth_ = depth;
+}
+
+GameState ChessEngine::getState() {
     return state_;
 }
 
-void setState(GameState newState) // set state of engine
-{
-    state_ = newState;
+void ChessEngine::setState(GameState state) {
+    state_ = state;
 }
