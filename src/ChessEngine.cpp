@@ -1,16 +1,22 @@
 #include "ChessEngine.h"
 #include <iostream>
+#include <string>
+#include <float.h>
 
-ChessEngine::ChessEngine() {
+ChessEngine::ChessEngine(int player) {
     depth_ = 3;
+    player_ = player;
     state_ = GameState();
-    std::cout << "Engine born with default depth " << depth_ << std::endl;
+    std::string playerString = player == 0 ? "white" : "black";
+    std::cout << "Engine " << playerString << " born with default depth " << depth_ << std::endl;
 }
 
-ChessEngine::ChessEngine(int depth) {
+ChessEngine::ChessEngine(int player, int depth) {
     depth_ = depth;
+    player_ = player;
     state_ = GameState();
-    std::cout << "Engine born with depth " << depth_ << std::endl;
+    std::string playerString = player == 0 ? "white" : "black";
+    std::cout << "Engine " << playerString << " born with depth " << depth_ << std::endl;
 }
 
 ChessEngine::~ChessEngine() {
@@ -31,4 +37,61 @@ GameState ChessEngine::getState() {
 
 void ChessEngine::setState(GameState state) {
     state_ = state;
+}
+
+void ChessEngine::compChildren(GameState game) {
+    // Alex's code
+    // maybe return early if a state has already comped children? moves in the future won't change
+}
+
+double ChessEngine::scorePosition(GameState game) {
+    // TODO
+}
+
+GameState ChessEngine::eval() {
+    compChildren(state_);
+    GameState bestState;
+    double bestScore;
+    double testScore;
+    for (auto child : state_.getChildren()) {
+        testScore = evalHelper_(state_, 0, state_.getCurrPlayer());
+        if (player_ == 0) {
+            if (testScore > bestScore) {
+                bestScore = testScore;
+                bestState = child;
+            }
+        }
+        if (player_ == 1) {
+            if (testScore < bestScore) {
+                bestScore = testScore;
+                bestState = child;
+            }
+        }
+    }
+    return bestState;
+}
+
+double ChessEngine::evalHelper_(GameState curr, int currDepth, int currPlayer){
+    // base case: at a leaf node, return score of the leaf node
+    if (currDepth >= depth_) {
+        return scorePosition(curr);
+    }
+
+    // compute children
+    compChildren(curr);
+
+
+    double bestScore = currPlayer == 0 ? -DBL_MAX : DBL_MAX;
+    double testScore;
+
+    for (auto child : curr.getChildren()) {
+        testScore = evalHelper_(child, currDepth + 1, 1 - currPlayer);
+        if (currPlayer == 0) {
+            bestScore = std::max(bestScore, testScore);
+        } else {
+            bestScore = std::min(bestScore, testScore);
+        }
+    }
+
+    return bestScore;
 }
