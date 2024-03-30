@@ -13,10 +13,27 @@ Board GameState::getBoard() {
   return board;
 } //getBoard
 
-std::vector<std::vector<char>> GameState::getBoardArray() {
-  //TODO
-  return std::vector<std::vector<char>> ();
-} //getBoardArray
+void GameState::setBoardArray() {
+
+  for (int i = 0; i < 64; i++) {
+    boardArray[i/8][i%8] = std::string(board.at(i)).at(0);
+  }
+
+  return;
+} //setBoardArray
+
+std::vector<std::vector<char>> GameState::getBoardArray() { return boardArray; }
+
+void GameState::setBoardArray() {
+
+  std::vector<std::vector<char>> boardArray (8,std::vector<char>(8));
+
+  for (int i = 0; i < 64; i++) {
+    boardArray[i/8][i%8] = std::string(board.at(i)).at(0);
+  }
+
+  return;
+} //setBoardArray
 
 Bitboard GameState::getBitBoard() {
   return board.occ();

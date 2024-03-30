@@ -16,6 +16,7 @@ class GameState {
   /* ===== BOARD STATE ===== */
   Board getBoard();
   std::vector<std::vector<char>> getBoardArray();
+  void setBoardArray();
   Bitboard getBitBoard();
   uint64_t getBoardHash();
   
@@ -33,6 +34,7 @@ class GameState {
 private:
   /* ===== BOARD VARIABLES ===== */
   Board board;
+  std::vector<std::vector<char>> boardArray;
 
   /* ===== TREE VARIABLES ===== */
   GameState * parent;
