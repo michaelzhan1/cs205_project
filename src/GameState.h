@@ -12,9 +12,10 @@ class GameState {
   /* ===== CONSTRUCTORS ===== */
   GameState();
   GameState(const GameState &g);
-
+  
   /* ===== BOARD STATE ===== */
   Board getBoard() const;
+  void setBoardArray();
   std::vector<std::vector<char>> getBoardArray() const;
   Bitboard getBitBoard() const;
   uint64_t getBoardHash() const;
@@ -33,6 +34,7 @@ class GameState {
 private:
   /* ===== BOARD VARIABLES ===== */
   Board board;
+  std::vector<std::vector<char>> boardArray;
 }; //Class
 
 #endif

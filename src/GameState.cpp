@@ -2,15 +2,15 @@
 
 /* ===== CONSTRUCTORS ===== */
 GameState::GameState()
-  : parent (nullptr), children (), board ()
+  : parent (nullptr), children (), board (), boardArray(8, std::vector<char> (8))
 {
-
+  setBoardArray();
 } //Default
 
 GameState::GameState(const GameState &g)
-  : parent (nullptr), children(), board(g.getBoard())
+  : parent (nullptr), children(), board(g.getBoard()), boardArray(g.getBoardArray())
 {
-  
+
 } //Copy
 
 /* ===== BOARD STATE ===== */
@@ -24,10 +24,9 @@ void GameState::setBoardArray() {
     boardArray[i/8][i%8] = std::string(board.at(i)).at(0);
   }
 
-  return;
 } //setBoardArray
 
-std::vector<std::vector<char>> GameState::getBoardArray() {
+std::vector<std::vector<char>> GameState::getBoardArray() const {
   return boardArray;
 } //getBoardArray
 
