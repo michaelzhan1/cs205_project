@@ -42,6 +42,19 @@ void ChessEngine::setState(GameState state) {
 void ChessEngine::compChildren(GameState game) {
     // Alex's code
     // maybe return early if a state has already comped children? moves in the future won't change
+    Movelist moves;
+    movegen::legalmoves(moves, game.getBoard());
+
+    std::vector <GameState> children;
+
+    for (const auto &move : moves) {
+        GameState newChild = GameState(game);
+        newChild.board.makeMove(move);
+        newChild.setParent(game);
+        children.push_back(newChild);
+    }
+    game.setChildren(children);
+
 }
 
 double ChessEngine::scorePosition(GameState game) {
@@ -55,7 +68,7 @@ double ChessEngine::scorePosition(GameState game) {
     double whiteScore = 0;
     double blackScore = 0;
 
-    char ** board = game.getBoard();
+    std::vector<std::vector<char>> board = game.getBoardArray();
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 8; j++) {
             // ISSUE: may need to change uppercase and lowercase
