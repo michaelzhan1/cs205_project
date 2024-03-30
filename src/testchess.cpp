@@ -1,20 +1,27 @@
-#include "chess-library-master/include/chess.hpp"
+#include "GameState.h"
+#include "ChessEngine.h"
 
 using namespace chess;
 
 int main () {
-    Board board = Board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
-
-    Movelist moves;
-    movegen::legalmoves(moves, board);
-
-    for (const auto &move : moves) {
-        std::cout << uci::moveToUci(move) << std::endl;
-    }
-    Bitboard bb = board.occ();
-    std:: cout << bb;
-    // std::cout<< bb.getBits();
     
+    // GameState g;
+
+    // Movelist moves;
+    // movegen::legalmoves(moves, g.getBoard());
+
+    // std::cout << g.getBoard() << std::endl;
+
+    // for (auto& move : moves) {
+    //     g.addChild(move);
+    //     std::cout << g.children.at(g.children.size() - 1).getBoard() << std::endl;
+    // }
+    ChessEngine c(0);
+    c.compChildren(c.getState());
+    std::cout << c.getState().children.size();
+    for (auto& child : c.getState().children) {
+        std::cout << child.getBoard();
+    }
 
     return 0;
 }
