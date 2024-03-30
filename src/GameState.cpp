@@ -8,13 +8,17 @@ GameState::GameState()
 } //Default
 
 GameState::GameState(const GameState &g)
-  : parent (nullptr), children(), board(g.getBoard()), boardArray(g.getBoardArray())
+  : parent (nullptr), children(), board(g.getBoardCopy()), boardArray(g.getBoardArray())
 {
 
 } //Copy
 
 /* ===== BOARD STATE ===== */
-Board GameState::getBoard() const {
+Board& GameState::getBoard() {
+  return board;
+} //getBoard
+
+Board GameState::getBoardCopy() const {
   return board;
 } //getBoard
 
