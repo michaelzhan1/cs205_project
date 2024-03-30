@@ -31,7 +31,7 @@ void ChessEngine::setDepth(int depth) {
     depth_ = depth;
 }
 
-GameState ChessEngine::getState() {
+GameState& ChessEngine::getState() {
     return state_;
 }
 
@@ -39,16 +39,22 @@ void ChessEngine::setState(GameState state) {
     state_ = state;
 }
 
-void ChessEngine::compChildren(GameState game) {
-    // Alex's code
-    // maybe return early if a state has already comped children? moves in the future won't change
+void ChessEngine::compChildren(GameState& game) {
     Movelist moves;
-    movegen::legalmoves(moves, game.getBoard());
+    movegen::legalmoves(moves, game.getBoardCopy());
 
     for (const auto &move : moves) {
         game.addChild(move);
-    }
+    } //for
+}
 
+void ChessEngine::compChildren() {
+    Movelist moves;
+    movegen::legalmoves(moves, state_.getBoardCopy());
+
+    for (const auto &move : moves) {
+        state_.addChild(move);
+    } //for
 }
 
 double ChessEngine::scorePosition(GameState game) {

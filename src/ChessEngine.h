@@ -19,11 +19,12 @@ public:
     // Getters and Setters
     int getDepth();
     void setDepth(int depth);
-    GameState getState();
+    GameState& getState();
     void setState(GameState state);
 
     // Methods
-    void compChildren(GameState game); // set children attribute in GameState instance
+    void compChildren(GameState& game); // set children attribute in GameState instance
+      void compChildren();
     double scorePosition(GameState game); // score the position of the game
     GameState eval(); // run the actual minimax algorithm
     double evalHelper_(GameState curr, int currDepth, int currPlayer); // recursive helper function
