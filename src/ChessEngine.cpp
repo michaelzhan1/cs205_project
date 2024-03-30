@@ -118,7 +118,7 @@ GameState ChessEngine::eval() {
     GameState bestState;
     double bestScore;
     double testScore;
-    for (auto child : state_.getChildren()) {
+    for (auto child : state_.children) {
         testScore = evalHelper_(state_, 0, state_.getCurrPlayer());
         if (player_ == 0) {
             if (testScore > bestScore) {
@@ -149,7 +149,7 @@ double ChessEngine::evalHelper_(GameState curr, int currDepth, int currPlayer){
     double bestScore = currPlayer == 0 ? -DBL_MAX : DBL_MAX;
     double testScore;
 
-    for (auto child : curr.getChildren()) {
+    for (auto child : curr.children) {
         testScore = evalHelper_(child, currDepth + 1, 1 - currPlayer);
         if (currPlayer == 0) {
             bestScore = std::max(bestScore, testScore);
