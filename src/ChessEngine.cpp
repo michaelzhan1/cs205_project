@@ -45,17 +45,9 @@ void ChessEngine::compChildren(GameState game) {
     Movelist moves;
     movegen::legalmoves(moves, game.getBoard());
 
-    std::vector <GameState> children;
-
     for (const auto &move : moves) {
-      /*
-      GameState newChild = GameState(game);
-        newChild.board.makeMove(move);
-        newChild.setParent(game);
-        children.push_back(newChild);
-      */
+        game.addChild(move);
     }
-    //game.setChildren(children);
 
 }
 
