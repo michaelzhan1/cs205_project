@@ -3,64 +3,63 @@
 
 #include <stdint.h>
 #include <vector>
-#include "GameState.h"
 
 class GameState {
  public:
-  //Constructors
+  /* ===== CONSTRUCTORS ===== */
   GameState();
   GameState(const GameState &g);
 
-  //Board
-  char ** getBoard();
-  void setBoard(char ** b) { board = b; }
+  /* ===== BOARD STATE ===== */
+  std::vector<std::vector<char>> getBoard();
+  void setBoard(std::vector<std::vector<char>>  b);
   uint64_t getBoardHash();
   
-  int getCurrPlayer() { return currPlayer; }
-  void setCurrPlayer(int p) { currPlayer = p; }
+  int getCurrPlayer();
+  void setCurrPlayer(int p);
   
-  bool getGameOver() { return gameOver; }
-  void setGameOver() { gameOver = true; }
+  bool getGameOver();
+  void setGameOver();
 
-  bool getWhiteInCheck() { return whiteInCheck; }
-  void setWhiteInCheck(bool inCheck) { whiteInCheck = inCheck; }
+  bool getWhiteInCheck();
+  void setWhiteInCheck(bool inCheck);
 
-  bool getBlackInCheck() { return blackInCheck; }
-  void setBlackInCheck(bool inCheck) { blackInCheck = inCheck; }
+  bool getBlackInCheck();
+  void setBlackInCheck(bool inCheck);
   
-  double getWhiteScore() { return whiteScore; }
-  void setWhiteScore(double score) { whiteScore = score;}
+  double getWhiteScore();
+  void setWhiteScore(double score);
 
-  double getBlackScore() { return blackScore; }
-  void setBlackScore(double score) { blackScore = score;}
+  double getBlackScore();
+  void setBlackScore(double score);
 
   void makeMove(int xStart, int yStart, int xEnd, int yEnd);
 
-  //Tree
-  GameState * getParent() { return parent; }
-  GameState setParent(GameState p) { return p; }
+  /* ===== TREE STATE ===== */
+  GameState * getParent();
+  GameState setParent(GameState p);
 
-  std::vector<GameState> getChildren() { return children; }
-  void setChildren(std::vector <GameState> c) { children = c; }
+  std::vector<GameState> getChildren();
+  void setChildren(std::vector <GameState> c);
 
  private:
-  //Board representations
-  char ** board;
+  /* ===== BOARD REPRESENTATIONS ===== */
+  std::vector<std::vector<char>> board;
   uint64_t bb_bp, bb_br, bb_bn, bb_bb, bb_bk, bb_bq;
   uint64_t bb_wp, bb_wr, bb_wn, bb_wb, bb_wk, bb_wq;
   uint64_t boardHash;
   void bb2board();
   void board2bb();
   
-  //State variables
-  int currPlayer = 0; // White = 0
-  bool gameOver = false;
+  /* ===== STATE VARIABLES ===== */
+  int currPlayer; // White = 0
+  bool gameOver;
   bool whiteInCheck;
   bool blackInCheck;
   double whiteScore;
   double blackScore;
 
-  //Tree requirements
+  /* ===== TREE VARIABLES ===== */
   GameState * parent;
   std::vector<GameState> children;
 }; //Class
