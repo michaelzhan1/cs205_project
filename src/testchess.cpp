@@ -17,10 +17,12 @@ int main () {
     //     std::cout << g.children.at(g.children.size() - 1).getBoard() << std::endl;
     // }
     ChessEngine c(0);
-    c.compChildren(c.getState());
-    std::cout << c.getState().children.size();
+    std::cout << c.getState().getBoardCopy() << std::endl;
+    
+    c.compChildren();
+    std::cout << c.getState().children.size() << "\n";
     for (auto& child : c.getState().children) {
-        std::cout << child.getBoard();
+      //std::cout << child.getBoard();
     }
 
     return 0;
