@@ -48,12 +48,14 @@ void ChessEngine::compChildren(GameState game) {
     std::vector <GameState> children;
 
     for (const auto &move : moves) {
-        GameState newChild = GameState(game);
+      /*
+      GameState newChild = GameState(game);
         newChild.board.makeMove(move);
         newChild.setParent(game);
         children.push_back(newChild);
+      */
     }
-    game.setChildren(children);
+    //game.setChildren(children);
 
 }
 
