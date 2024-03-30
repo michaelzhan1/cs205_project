@@ -1,13 +1,6 @@
 #include "GameState.h"
 
 /* ===== CONSTRUCTORS ===== */
-/*
-GameState::GameState() {
-  parent = nullptr;
-  children = {};
-  board();
-} //Default
-*/
 GameState::GameState()
   : parent (nullptr), children (), board ()
 {
@@ -25,9 +18,17 @@ Board GameState::getBoard() const {
   return board;
 } //getBoard
 
-std::vector<std::vector<char>> GameState::getBoardArray() const {
-  //TODO
-  return std::vector<std::vector<char>> ();
+void GameState::setBoardArray() {
+
+  for (int i = 0; i < 64; i++) {
+    boardArray[i/8][i%8] = std::string(board.at(i)).at(0);
+  }
+
+  return;
+} //setBoardArray
+
+std::vector<std::vector<char>> GameState::getBoardArray() {
+  return boardArray;
 } //getBoardArray
 
 Bitboard GameState::getBitBoard() const {
