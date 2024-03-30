@@ -1,46 +1,52 @@
 #include "GameState.h"
 
 /* ===== CONSTRUCTORS ===== */
+/*
 GameState::GameState() {
-  //TODO
+  parent = nullptr;
+  children = {};
+  board();
 } //Default
-GameState::GameState(const GameState &g) {
-  //TODO
+*/
+GameState::GameState()
+  : parent (nullptr), children (), board ()
+{
+
+} //Default
+
+GameState::GameState(const GameState &g)
+  : parent (nullptr), children(), board(g.getBoard())
+{
+  
 } //Copy
 
 /* ===== BOARD STATE ===== */
-Board GameState::getBoard() {
+Board GameState::getBoard() const {
   return board;
 } //getBoard
 
-std::vector<std::vector<char>> GameState::getBoardArray() {
+std::vector<std::vector<char>> GameState::getBoardArray() const {
   //TODO
   return std::vector<std::vector<char>> ();
 } //getBoardArray
 
-Bitboard GameState::getBitBoard() {
+Bitboard GameState::getBitBoard() const {
   return board.occ();
 } //getBitBoard
 
-uint64_t GameState::getBoardHash() {
+uint64_t GameState::getBoardHash() const {
   return board.hash();
 } //getBoardHash
 
-GameState::Player GameState::getCurrPlayer() {
+GameState::Player GameState::getCurrPlayer() const {
   return int(board.sideToMove()) == 0 ? GameState::Player::WHITE
     : GameState::Player::BLACK;
 } //getCurrPlayer
 
-/* ===== TREE STATE ===== */
-GameState * GameState::getParent() {
-  return parent;
-} //getParent
-
-std::vector<GameState> GameState::getChildren() {
-  return children;
-} //getChildren
-
 /* ===== INTERACTION ===== */
-void move(Move m) {
-  //TODO
+void GameState::addChild(Move m) {
+  GameState next(*this);
+  next.getBoard().makeMove(m);
+  next.parent = this;
+  children.push_back(next);
 } //move
