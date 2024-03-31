@@ -160,7 +160,14 @@ double ChessEngine::scorePosition(GameState game) {
   
   int eval = 0;
   std::vector<std::vector<char>> barr = game.getBoardArray();
-
+  /*
+  for (int i = 0; i < 8; i++) {
+    for (int j = 0; j < 8; j++) {
+      std::cout << barr[i][j] << " "; 
+    } //for
+    std::cout << "\n";
+  } //for
+  */
   for (int i = 0; i < 8; i++) {
     for (int j = 0; j < 8; j++) {
       switch (barr[i][j]) {
@@ -228,6 +235,7 @@ GameState ChessEngine::evalState(GameState gs) {
             }
         }
     }
+  std::cout << "BEST SCORE FOUND: " << bestScore << "\n";
     return bestState;
 }
 
