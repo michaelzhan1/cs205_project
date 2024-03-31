@@ -23,6 +23,7 @@ public:
   void run() {
     while (!state.isGameOver()) {
       state = engines[0].evalState(state);
+      std::cout << state.getBoard() << "\n";
       state = engines[1].evalState(state);
       std::cout << state.getBoard() << "\n";
     } //while
