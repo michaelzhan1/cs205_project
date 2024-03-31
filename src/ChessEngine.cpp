@@ -154,12 +154,12 @@ double ChessEngine::scorePosition(GameState game) {
       KING_W_PST[i] = KING_B_PST[63-i];
   } //for
 
-  std::pair<GameResultReason, GameResult> res = state_.getBoard().isGameOver();
+  std::pair<GameResultReason, GameResult> res = game.getBoard().isGameOver();
   if (res.second == GameResult::DRAW) return 0;
-  else if (res.second == GameResult::LOSE) return state_.getCurrPlayer() == GameState::Player::WHITE ? MIN_EVAL : MAX_EVAL;
+  else if (res.second == GameResult::LOSE) return game.getCurrPlayer() == GameState::Player::WHITE ? MIN_EVAL : MAX_EVAL;
   
   int eval = 0;
-  std::vector<std::vector<char>> barr = state_.getBoardArray();
+  std::vector<std::vector<char>> barr = game.getBoardArray();
 
   for (int i = 0; i < 8; i++) {
     for (int j = 0; j < 8; j++) {
@@ -206,29 +206,6 @@ double ChessEngine::scorePosition(GameState game) {
 
   return eval;
 } //scorePos
-
-GameState ChessEngine::eval() {
-  compChildren();
-  GameState bestState;
-  double bestScore;
-  double testScore;
-  for (auto child : state_.children) {
-    testScore = evalHelper_(state_, 0, state_.getCurrPlayer());
-    if (player_ == 0) {
-            if (testScore > bestScore) {
-                bestScore = testScore;
-                bestState = child;
-            }
-        }
-        if (player_ == 1) {
-            if (testScore < bestScore) {
-                bestScore = testScore;
-                bestState = child;
-            }
-        }
-    }
-    return bestState;
-}
 
 GameState ChessEngine::evalState(GameState gs) {
   state_ = gs;
