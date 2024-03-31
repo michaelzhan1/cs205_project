@@ -155,11 +155,9 @@ double ChessEngine::scorePosition(GameState game) {
   } //for
 
   std::pair<GameResultReason, GameResult> res = state_.getBoard().isGameOver();
-  //If draw, return 0
   if (res.second == GameResult::DRAW) return 0;
-  //If they are checkmated, return MAX_EVAL
+  else if (res.second == GameResult::LOSS) return getCurrPlayer == Player::WHITE ? MIN_EVAL : MAX_EVAL;
   
-  //If we are checkmated, return MIN_EVAL
 
   int eval = 0;
   std::vector<std::vector<char>> barr = state_.getBoardArray();
