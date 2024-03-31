@@ -24,7 +24,7 @@ public:
 
     // Methods
     void compChildren(GameState& game); // set children attribute in GameState instance
-      void compChildren();
+    void compChildren();
     double scorePosition(GameState game); // score the position of the game
     GameState eval(); // run the actual minimax algorithm
     double evalHelper_(GameState curr, int currDepth, int currPlayer); // recursive helper function
