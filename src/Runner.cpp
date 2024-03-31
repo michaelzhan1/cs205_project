@@ -8,7 +8,7 @@ class Runner {
 
 public:
   Runner() : state() {
-
+    
   } //Default
 
   Runner(ChessEngine engine1, ChessEngine engine2) : engines {engine1, engine2}, state() {
@@ -17,13 +17,15 @@ public:
 
   // Destructor
   ~Runner() {
+
   }
     
   void run() {
     while (!state.isGameOver()) {
-      // game logic
-    }
-  }
+      //state = engines[0].eval(state);
+      //state = engines[1].eval(state);
+    } //while
+  } //run
 };
 
 
