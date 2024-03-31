@@ -237,14 +237,14 @@ GameState ChessEngine::evalState(GameState gs) {
   double bestScore;
   double testScore;
   for (auto child : state_.children) {
-    testScore = evalHelper_(state_, 0, state_.getCurrPlayer());
-    if (player_ == 0) {
+    testScore = evalHelper_(child, 0, 1 - state_.getCurrPlayer());
+    if (player_ == 1) {
             if (testScore > bestScore) {
                 bestScore = testScore;
                 bestState = child;
             }
         }
-        if (player_ == 1) {
+        if (player_ == 0) {
             if (testScore < bestScore) {
                 bestScore = testScore;
                 bestState = child;
