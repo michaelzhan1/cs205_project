@@ -3,20 +3,8 @@
 #include <string>
 #include <float.h>
 
-ChessEngine::ChessEngine(int player) {
-    depth_ = 3;
-    player_ = player;
-    state_ = GameState();
-    std::string playerString = player == 0 ? "white" : "black";
-    std::cout << "Engine " << playerString << " born with default depth " << depth_ << std::endl;
-}
-
-ChessEngine::ChessEngine(int player, int depth) {
+ChessEngine::ChessEngine(int depth) {
     depth_ = depth;
-    player_ = player;
-    state_ = GameState();
-    std::string playerString = player == 0 ? "white" : "black";
-    std::cout << "Engine " << playerString << " born with depth " << depth_ << std::endl;
 }
 
 ChessEngine::~ChessEngine() {
@@ -31,29 +19,12 @@ void ChessEngine::setDepth(int depth) {
     depth_ = depth;
 }
 
-GameState& ChessEngine::getState() {
-    return state_;
-}
-
-void ChessEngine::setState(GameState state) {
-    state_ = state;
-}
-
 void ChessEngine::compChildren(GameState& game) {
     Movelist moves;
     movegen::legalmoves(moves, game.getBoardCopy());
 
     for (const auto &move : moves) {
         game.addChild(move);
-    } //for
-}
-
-void ChessEngine::compChildren() {
-    Movelist moves;
-    movegen::legalmoves(moves, state_.getBoardCopy());
-
-    for (const auto &move : moves) {
-        state_.addChild(move);
     } //for
 }
 
@@ -160,14 +131,7 @@ double ChessEngine::scorePosition(GameState game) {
   
   int eval = 0;
   std::vector<std::vector<char>> barr = game.getBoardArray();
-  /*
-  for (int i = 0; i < 8; i++) {
-    for (int j = 0; j < 8; j++) {
-      std::cout << barr[i][j] << " "; 
-    } //for
-    std::cout << "\n";
-  } //for
-  */
+
   for (int i = 0; i < 8; i++) {
     for (int j = 0; j < 8; j++) {
       switch (barr[i][j]) {
@@ -210,25 +174,32 @@ double ChessEngine::scorePosition(GameState game) {
       } //switch
     } //for
   } //for
-
   return eval;
 } //scorePos
 
 GameState ChessEngine::evalState(GameState gs) {
-  state_ = gs;
-  compChildren();
+
+  compChildren(gs);
   GameState bestState;
-  double bestScore = -100000;
-  double testScore = -100000;
-  for (auto child : state_.children) {
-    testScore = evalHelper_(child, 0, 1 - state_.getCurrPlayer());
-    if (player_ == 1) {
+
+  double bestScore;
+  double testScore;
+  if (gs.getCurrPlayer() == 0) {
+    bestScore = -100000;
+  }
+  else {
+    bestScore = 100000;
+  }
+  
+  for (auto child : gs.children) {
+    testScore = evalHelper_(child, 0, 1 - gs.getCurrPlayer());
+    if (gs.getCurrPlayer() == 0) {
             if (testScore > bestScore) {
                 bestScore = testScore;
                 bestState = child;
             }
         }
-        if (player_ == 0) {
+        if (gs.getCurrPlayer() == 1) {
             if (testScore < bestScore) {
                 bestScore = testScore;
                 bestState = child;

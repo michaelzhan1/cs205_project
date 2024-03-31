@@ -10,8 +10,7 @@ private:
 
 public:
   // Constructor
-  ChessEngine(int player);
-  ChessEngine(int player, int depth);
+  ChessEngine(int depth);
 
   // Destructor
   ~ChessEngine();
@@ -29,3 +28,4 @@ public:
   GameState evalState(GameState gs); // run the actual minimax algorithm
   double evalHelper_(GameState curr, int currDepth, int currPlayer); // recursive helper function
 };
+
