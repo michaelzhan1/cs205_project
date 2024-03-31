@@ -16,7 +16,6 @@ class GameState {
   /* ===== BOARD STATE ===== */
   Board& getBoard();
   Board getBoardCopy() const;
-  void setBoardArray();
   std::vector<std::vector<char>> getBoardArray() const;
   Bitboard getBitBoard() const;
   uint64_t getBoardHash() const;
@@ -33,9 +32,10 @@ class GameState {
   void addChild(Move m);
   
 private:
-  /* ===== BOARD VARIABLES ===== */
+  /* ===== BOARD ===== */
   Board board;
   std::vector<std::vector<char>> boardArray;
+  void setBoardArray();
 }; //Class
 
 #endif
