@@ -158,7 +158,6 @@ double ChessEngine::scorePosition(GameState game) {
   if (res.second == GameResult::DRAW) return 0;
   else if (res.second == GameResult::LOSE) return state_.getCurrPlayer() == GameState::Player::WHITE ? MIN_EVAL : MAX_EVAL;
   
-
   int eval = 0;
   std::vector<std::vector<char>> barr = state_.getBoardArray();
 
