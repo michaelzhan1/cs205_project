@@ -3,16 +3,17 @@
 #include "ChessEngine.h"
 
 class Runner {
-  ChessEngine engines[2] = {ChessEngine(0), ChessEngine(1)};
-  GameState state;
+  // ChessEngine engines[2] = {ChessEngine(0), ChessEngine(1)};
+  ChessEngine engine_;
+  GameState state_;
 
 public:
-  Runner() : state() {
-    
-  } //Default
-
-  Runner(ChessEngine engine1, ChessEngine engine2) : engines {engine1, engine2}, state() {
+  // Runner(ChessEngine engine1, ChessEngine engine2) : engines {engine1, engine2}, state() {
    
+  // }
+
+  Runner (ChessEngine engine, ChessEngine engine2) : engine_(engine), state_() {
+    
   }
 
   // Destructor
@@ -21,29 +22,33 @@ public:
   }
     
   void run() {
-    while (!state.isGameOver()) {
-      state = engines[0].evalState(state);
-      std::cout << state.getBoard() << "\n";
-      state = engines[1].evalState(state);
-      std::cout << state.getBoard() << "\n";
+    while (!state_.isGameOver()) {
+      state_ = engine_.evalState(state_);
+      std::cout << state_.getBoard() << "\n";
     } //while
   } //run
 };
 
 
 int main (int argc, char* argv[]) {
-  if (argc != 3) {
-    std::cout << "Usage: ./Runner <engine1 depth> <engine2 depth>" << std::endl;
-    return 1;
-  }
+  // if (argc != 3) {
+  //   std::cout << "Usage: ./Runner <engine1 depth> <engine2 depth>" << std::endl;
+  //   return 1;
+  // }
 
-  int depth1 = std::stoi(argv[1]);
-  int depth2 = std::stoi(argv[2]);
+  // int depth1 = std::stoi(argv[1]);
+  // int depth2 = std::stoi(argv[2]);
 
-  ChessEngine engine1 = ChessEngine(depth1);
-  ChessEngine engine2 = ChessEngine(depth2);
+  // ChessEngine engine1 = ChessEngine(depth1);
+  // ChessEngine engine2 = ChessEngine(depth2);
 
-  Runner runner = Runner(engine1, engine2);
+  // Runner runner = Runner(engine1, engine2);
+  // runner.run();
+
+  int depth = std::stoi(argv[1]);
+
+  ChessEngine engine = ChessEngine(depth);
+  Runner runner = Runner(engine, engine);
   runner.run();
   return 0;
 };
