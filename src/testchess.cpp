@@ -3,26 +3,16 @@
 
 using namespace chess;
 
-int main () {
+int main (int argc, char* argv[]) {
     
-    // GameState g;
+    int depth = std::stoi(argv[1]);
 
-    // Movelist moves;
-    // movegen::legalmoves(moves, g.getBoard());
-
-    // std::cout << g.getBoard() << std::endl;
-
-    // for (auto& move : moves) {
-    //     g.addChild(move);
-    //     std::cout << g.children.at(g.children.size() - 1).getBoard() << std::endl;
-    // }
-    ChessEngine c(0);
-    std::cout << c.getState().getBoardCopy() << std::endl;
-    
-    c.compChildren();
-    std::cout << c.getState().children.size() << "\n";
-    for (auto& child : c.getState().children) {
-      std::cout << child.getBoard();
+    ChessEngine c = ChessEngine(depth);
+    GameState s = GameState();
+    while (!s.isGameOver()) {
+      c.evalState(s,depth);
+      // if (s.getBoard().hash)
+      std::cout << s.getBoard();
     }
     
     return 0;

@@ -12,9 +12,7 @@ public:
    
   // }
 
-  Runner (ChessEngine& engine) : engine_(engine), state_() {
-    
-  }
+  Runner (ChessEngine& engine) : engine_(engine), state_() {}
 
   // Destructor
   ~Runner() {
@@ -23,7 +21,7 @@ public:
     
   void run() {
     while (!state_.isGameOver()) {
-      state_ = engine_.evalState(state_);
+      engine_.evalState(state_,engine_.getDepth());
       std::cout << state_.getBoard() << "\n";
     } //while
   } //run
