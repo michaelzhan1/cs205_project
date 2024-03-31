@@ -72,7 +72,7 @@ double ChessEngine::scorePosition(GameState game) {
     kVal = 2000;
 
   //pos values
-  int PAWN_W_PST[] = {
+  int PAWN_B_PST[] = {
     0,  0,  0,  0,  0,  0,  0,  0,
     5, 10, 10,-20,-20, 10, 10,  5,
     5, -5,-10,  0,  0,-10, -5,  5,
@@ -83,7 +83,7 @@ double ChessEngine::scorePosition(GameState game) {
     0,  0,  0,  0,  0,  0,  0,  0
   };
 
-  int KNIGHT_W_PST[] = {
+  int KNIGHT_B_PST[] = {
     -50,-40,-30,-30,-30,-30,-40,-50,
     -40,-20,  0,  5,  5,  0,-20,-40,
     -30,  5, 10, 15, 15, 10,  5,-30,
@@ -94,7 +94,7 @@ double ChessEngine::scorePosition(GameState game) {
     -50,-40,-30,-30,-30,-30,-40,-50
   };
 
-  int BISHOP_W_PST[] = {
+  int BISHOP_B_PST[] = {
     -20,-10,-10,-10,-10,-10,-10,-20,
     -10,  5,  0,  0,  0,  0,  5,-10,
     -10, 10, 10, 10, 10, 10, 10,-10,
@@ -105,7 +105,7 @@ double ChessEngine::scorePosition(GameState game) {
     -20,-10,-10,-10,-10,-10,-10,-20
   };
   
-  int ROOK_W_PST[] = {
+  int ROOK_B_PST[] = {
     0,  0,  5,  10, 10, 5,  0,  0,
     -5,  0,  0,  0,  0,  0,  0, -5,
     -5,  0,  0,  0,  0,  0,  0, -5,
@@ -116,7 +116,7 @@ double ChessEngine::scorePosition(GameState game) {
     0,  0,  0,  0,  0,  0,  0,  0,
   };
   
-  int QUEEN_W_PST[] = {
+  int QUEEN_B_PST[] = {
     -20,-10,-10, -5, -5,-10,-10,-20
     -10,  0,  5,  0,  0,  0,  0,-10,
     -10,  5,  5,  5,  5,  5,  0,-10,
@@ -127,7 +127,7 @@ double ChessEngine::scorePosition(GameState game) {
     -20,-10,-10, -5, -5,-10,-10,-20,
   };
   
-  int KING_W_PST[] = {
+  int KING_B_PST[] = {
     20,  30,  10,  0,   0,   10,  30,  20,
     20,  20,  0,   0,   0,   0,   20,  20,
     -10, -20, -20, -20, -20, -20, -20, -10,
@@ -138,20 +138,20 @@ double ChessEngine::scorePosition(GameState game) {
     -30, -40, -40, -50, -50, -40, -40, -30,
   };
 
-  int PAWN_B_PST[64];
-  int KNIGHT_B_PST[64];
-  int BISHOP_B_PST[64];
-  int ROOK_B_PST[64];
-  int QUEEN_B_PST[64];
-  int KING_B_PST[64];
+  int PAWN_W_PST[64];
+  int KNIGHT_W_PST[64];
+  int BISHOP_W_PST[64];
+  int ROOK_W_PST[64];
+  int QUEEN_W_PST[64];
+  int KING_W_PST[64];
 
   for (int i = 0; i < 64; i++) {
-      PAWN_B_PST[i] = PAWN_W_PST[63-i];
-      KNIGHT_B_PST[i] = KNIGHT_W_PST[63-i];
-      BISHOP_B_PST[i] = BISHOP_W_PST[63-i];
-      ROOK_B_PST[i] = ROOK_W_PST[63-i];
-      QUEEN_B_PST[i] = QUEEN_W_PST[63-i];
-      KING_B_PST[i] = KING_W_PST[63-i];
+      PAWN_W_PST[i] = PAWN_B_PST[63-i];
+      KNIGHT_W_PST[i] = KNIGHT_B_PST[63-i];
+      BISHOP_W_PST[i] = BISHOP_B_PST[63-i];
+      ROOK_W_PST[i] = ROOK_B_PST[63-i];
+      QUEEN_W_PST[i] = QUEEN_B_PST[63-i];
+      KING_W_PST[i] = KING_B_PST[63-i];
   } //for
 
   std::pair<GameResultReason, GameResult> res = state_.getBoard().isGameOver();
@@ -208,6 +208,30 @@ double ChessEngine::scorePosition(GameState game) {
 } //scorePos
 
 GameState ChessEngine::eval() {
+  compChildren();
+  GameState bestState;
+  double bestScore;
+  double testScore;
+  for (auto child : state_.children) {
+    testScore = evalHelper_(state_, 0, state_.getCurrPlayer());
+    if (player_ == 0) {
+            if (testScore > bestScore) {
+                bestScore = testScore;
+                bestState = child;
+            }
+        }
+        if (player_ == 1) {
+            if (testScore < bestScore) {
+                bestScore = testScore;
+                bestState = child;
+            }
+        }
+    }
+    return bestState;
+}
+
+GameState ChessEngine::evalState(GameState gs) {
+  state_ = gs;
   compChildren();
   GameState bestState;
   double bestScore;
