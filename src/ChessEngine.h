@@ -23,7 +23,6 @@ public:
 
   // Methods
   void compChildren(GameState& game); // set children attribute in GameState instance
-  void compChildren();
   double scorePosition(GameState game); // score the position of the game
   double evalState(GameState &gs, int currDepth); // run the actual minimax algorithm
 };

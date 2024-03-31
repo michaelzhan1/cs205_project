@@ -12,7 +12,7 @@ public:
    
   // }
 
-  Runner (ChessEngine engine) : engine_(engine), state_() {
+  Runner (ChessEngine& engine) : engine_(engine), state_() {
     
   }
 

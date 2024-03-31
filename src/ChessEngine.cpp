@@ -194,7 +194,6 @@ double ChessEngine::evalState(GameState &gs, int depth) {
   else {
     bestScore = 100000000;
   }
-  
   for (auto child : gs.children) {
     testScore = evalState(child, depth - 1);
     if (gs.getCurrPlayer() == 0) {
