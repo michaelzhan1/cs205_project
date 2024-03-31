@@ -156,7 +156,7 @@ double ChessEngine::scorePosition(GameState game) {
 
   std::pair<GameResultReason, GameResult> res = state_.getBoard().isGameOver();
   if (res.second == GameResult::DRAW) return 0;
-  else if (res.second == GameResult::LOSS) return getCurrPlayer == Player::WHITE ? MIN_EVAL : MAX_EVAL;
+  else if (res.second == GameResult::LOSE) return state_.getCurrPlayer() == GameState::Player::WHITE ? MIN_EVAL : MAX_EVAL;
   
 
   int eval = 0;
