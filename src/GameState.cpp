@@ -23,11 +23,9 @@ Board GameState::getBoardCopy() const {
 } //getBoard
 
 void GameState::setBoardArray() {
-
   for (int i = 0; i < 64; i++) {
     boardArray[i/8][i%8] = std::string(board.at(i)).at(0);
-  }
-
+  } //for
 } //setBoardArray
 
 std::vector<std::vector<char>> GameState::getBoardArray() const {
@@ -41,6 +39,10 @@ Bitboard GameState::getBitBoard() const {
 uint64_t GameState::getBoardHash() const {
   return board.hash();
 } //getBoardHash
+
+bool GameState::isGameOver() const {
+  return board.isGameOver().second != GameResult::NONE;
+} //isGameOver
 
 GameState::Player GameState::getCurrPlayer() const {
   return int(board.sideToMove()) == 0 ? GameState::Player::WHITE

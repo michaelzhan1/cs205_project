@@ -12,18 +12,19 @@ class GameState {
   /* ===== CONSTRUCTORS ===== */
   GameState();
   GameState(const GameState &g);
-  
+
+  /* ===== BOARD VARIABLES ===== */
+  enum Player { WHITE, BLACK };
+
   /* ===== BOARD STATE ===== */
   Board& getBoard();
   Board getBoardCopy() const;
   std::vector<std::vector<char>> getBoardArray() const;
   Bitboard getBitBoard() const;
   uint64_t getBoardHash() const;
-  
-  /* ===== STATE VARIABLES ===== */
-  enum Player { WHITE, BLACK };
+  bool isGameOver() const;
   Player getCurrPlayer() const;
-
+  
   /* ===== TREE VARIABLES ===== */
   GameState * parent;
   std::vector<GameState> children;
