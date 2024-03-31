@@ -8,9 +8,9 @@ GameState::GameState()
 } //Default
 
 GameState::GameState(const GameState &g)
-  : parent (nullptr), children(), board(g.getBoardCopy()), boardArray(g.getBoardArray())
+  : parent (nullptr), children(), board(g.getBoardCopy()), boardArray(8, std::vector<char> (8))
 {
-  
+  setBoardArray();
 } //Copy
 
 /* ===== BOARD STATE ===== */
