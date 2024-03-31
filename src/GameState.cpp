@@ -10,7 +10,7 @@ GameState::GameState()
 GameState::GameState(const GameState &g)
   : parent (nullptr), children(), board(g.getBoardCopy()), boardArray(8, std::vector<char> (8))
 {
-  
+  setBoardArray();  
 } //Copy
 
 /* ===== BOARD STATE ===== */
@@ -53,7 +53,6 @@ GameState::Player GameState::getCurrPlayer() const {
 void GameState::addChild(Move m) {
   GameState next(*this);
   next.getBoard().makeMove(m);
-  next.setBoardArray();
   next.parent = this;
   children.push_back(next);
 } //move
