@@ -12,7 +12,7 @@ public:
    
   // }
 
-  Runner (ChessEngine engine, ChessEngine engine2) : engine_(engine), state_() {
+  Runner (ChessEngine engine) : engine_(engine), state_() {
     
   }
 
@@ -48,7 +48,7 @@ int main (int argc, char* argv[]) {
   int depth = std::stoi(argv[1]);
 
   ChessEngine engine = ChessEngine(depth);
-  Runner runner = Runner(engine, engine);
+  Runner runner = Runner(engine);
   runner.run();
   return 0;
 };
