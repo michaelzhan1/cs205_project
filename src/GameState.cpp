@@ -10,7 +10,7 @@ GameState::GameState()
 GameState::GameState(const GameState &g)
   : parent (nullptr), children(), board(g.getBoardCopy()), boardArray(g.getBoardArray())
 {
-
+  
 } //Copy
 
 /* ===== BOARD STATE ===== */
