@@ -1,26 +1,29 @@
 CXX = g++
 CXXFLAGS = -std=c++20 -Wall
 
-TARGET = Runner
+test:
+	$(CXX) $(CXXFLAGS) GameState.cpp ChessEngine.cpp Runner.cpp -o Runner
 
-ifndef DEPTH1
-	DEPTH1 = 5
-endif
+# TARGET = Runner
 
-ifndef DEPTH2
-	DEPTH2 = 5
-endif
+# ifndef DEPTH1
+# 	DEPTH1 = 5
+# endif
 
-all: $(TARGET)
+# ifndef DEPTH2
+# 	DEPTH2 = 5
+# endif
 
-$(TARGET): Runner.o
-	$(CXX) $(CXXFLAGS) -o $(TARGET) Runner.o
+# all: $(TARGET)
 
-Runner.o: Runner.cpp
-	$(CXX) $(CXXFLAGS) -c Runner.cpp $(DEPTH1) $(DEPTH2)
+# $(TARGET): Runner.o
+# 	$(CXX) $(CXXFLAGS) -o $(TARGET) Runner.o
 
-clean:
-	rm -f $(TARGET) Runner.o
+# Runner.o: Runner.cpp
+# 	$(CXX) $(CXXFLAGS) -c Runner.cpp $(DEPTH1) $(DEPTH2)
 
-%:
-	$(error Unknown target $@. Maybe trying using DEPTH1= or DEPTH2=?)
+# clean:
+# 	rm -f $(TARGET) Runner.o
+
+# %:
+# 	$(error Unknown target $@. Maybe trying using DEPTH1= or DEPTH2=?)
