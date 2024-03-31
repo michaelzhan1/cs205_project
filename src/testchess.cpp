@@ -22,8 +22,8 @@ int main () {
     c.compChildren();
     std::cout << c.getState().children.size() << "\n";
     for (auto& child : c.getState().children) {
-      //std::cout << child.getBoard();
+      std::cout << child.getBoard();
     }
-
+    
     return 0;
 }
