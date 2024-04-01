@@ -196,6 +196,13 @@ double ChessEngine::evalState(GameState &gs, int depth) {
   }
   for (auto child : gs.children) {
     testScore = evalState(child, depth - 1);
+    // temporary fix for checkmate issue, weigh immediate checkmate more
+    if (testScore == 100000) {
+      testScore += depth;
+    }
+    if (testScore == -100000) {
+      testScore -= depth;
+    }
     if (gs.getCurrPlayer() == 0) {
         if (testScore > bestScore) {
             bestScore = testScore;
