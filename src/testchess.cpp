@@ -17,11 +17,35 @@ int main (int argc, char* argv[]) {
 
     ChessEngine c = ChessEngine(3);
     GameState s = GameState();
-    s.setBoard(Board("8/3R4/8/8/R7/7P/4k1K1/B7 w - - 0 1"));
+    s.setBoard(Board("8/2R4p/5pk1/1P4p1/3Pr3/R3B2P/1P6/1K6 b - - 0 1"));
 
-    c.evalState(s,3);
-    std::cout << s.getBoard() << std::endl;
-    std::cout << "Move made: " << s.getPrevMoveSan() << "\n";
+    Move move;
+
+    // make repetition moves
+    move = uci::parseSan(s.getBoard(), "Rh4");
+    s.getBoard().makeMove(move);
+    move = uci::parseSan(s.getBoard(), "Bf2");
+    s.getBoard().makeMove(move);
+    move = uci::parseSan(s.getBoard(), "Rf4");
+    s.getBoard().makeMove(move);
+    move = uci::parseSan(s.getBoard(), "Be3");
+    s.getBoard().makeMove(move);
+
+    move = uci::parseSan(s.getBoard(), "Rh4");
+    s.getBoard().makeMove(move);
+    move = uci::parseSan(s.getBoard(), "Bf2");
+    s.getBoard().makeMove(move);
+    move = uci::parseSan(s.getBoard(), "Rf4");
+    s.getBoard().makeMove(move);
+
+    // move = uci::parseSan(s.getBoard(), "Be3");
+    // s.getBoard().makeMove(move);
+    // move = uci::parseSan(s.getBoard(), "Rh4");
+    // s.getBoard().makeMove(move);
+
+    c.evalState(s, 3);
+    std::cout << s.getBoard() << "\n";
+    std::cout << s.getPrevMoveSan() << "\n";
     
     return 0;
 }
