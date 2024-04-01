@@ -49,6 +49,10 @@ GameState::Player GameState::getCurrPlayer() const {
     : GameState::Player::BLACK;
 } //getCurrPlayer
 
+Move GameState::getPrevMove() const {
+  return prevMove;
+} //getPrevMove
+
 /* ===== INTERACTION ===== */
 void GameState::addChild(Move m) {
   GameState next(*this);
