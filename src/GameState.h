@@ -28,6 +28,7 @@ class GameState {
   /* ===== TREE VARIABLES ===== */
   GameState * parent;
   std::vector<GameState> children;
+  Move prevMove;
 
   /* ===== INTERACTION ===== */
   void addChild(Move m);

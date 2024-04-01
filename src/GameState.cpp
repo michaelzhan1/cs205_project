@@ -54,5 +54,6 @@ void GameState::addChild(Move m) {
   GameState next(*this);
   next.getBoard().makeMove(m);
   next.parent = this;
+  next.prevMove = m;
   children.push_back(next);
 } //move
