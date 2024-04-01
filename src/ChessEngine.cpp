@@ -213,5 +213,10 @@ double ChessEngine::evalState(GameState &gs, int depth) {
   if (depth == depth_) {
     gs = bestState;
   }
+
+  if (gs.children.size() == 0) {
+    return scorePosition(gs);
+  } else {
     return bestScore;
+  }
 }
