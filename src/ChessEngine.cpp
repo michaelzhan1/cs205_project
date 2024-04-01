@@ -220,3 +220,49 @@ double ChessEngine::evalState(GameState &gs, int depth) {
     return bestScore;
   }
 }
+
+double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, double beta) {
+  if (depth == 0 || gs.isGameOver()) {
+    return scorePosition(gs);
+  }
+
+  compChildren(gs);
+  GameState bestState;
+
+  double bestScore;
+  double testScore;
+  if (gs.getCurrPlayer() == 0) {
+    bestScore = -100000000;
+  }
+  else {
+    bestScore = 100000000;
+  }
+  for (auto child : gs.children) {
+    testScore = evalStateAlphaBeta(child, depth - 1, alpha, beta);
+    if (gs.getCurrPlayer() == 0) {
+      if (testScore > bestScore) {
+        bestScore = testScore;
+        bestState = child;
+      }
+      alpha = std::max(alpha, bestScore);
+    }
+    else {
+      if (testScore < bestScore) {
+          bestScore = testScore;
+          bestState = child;
+      }
+      beta = std::min(beta, bestScore);
+    }
+
+    // pruning condition
+    if (beta <= alpha) {
+      break;
+    }
+  }
+//   std::cout << "BEST SCORE FOUND: " << bestScore << "\n";
+  if (depth == depth_) {
+    gs = bestState;
+  }
+
+  return bestScore;
+}
