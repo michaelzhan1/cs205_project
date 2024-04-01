@@ -20,9 +20,11 @@ public:
   }
     
   void run() {
+    std::cout << state_.getBoard() << "\n";
     while (!state_.isGameOver()) {
       engine_.evalState(state_,engine_.getDepth());
       std::cout << state_.getBoard() << "\n";
+      std::cout << state_.getPrevMoveSan() << "\n";
     } //while
   } //run
 };
