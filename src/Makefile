@@ -6,6 +6,11 @@ test:
 	$(CXX) $(CXXFLAGS) GameState.cpp ChessEngine.cpp Runner.cpp -o Runner
 	./Runner 2 > output.txt
 
+ab:
+	rm -rf Runner output.txt
+	$(CXX) $(CXXFLAGS) GameState.cpp ChessEngine.cpp Runner.cpp -o Runner
+	./Runner 2 ab > output.txt
+
 clean:
 	rm -rf Runner output.txt
 
