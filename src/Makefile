@@ -6,6 +6,9 @@ test:
 	$(CXX) $(CXXFLAGS) GameState.cpp ChessEngine.cpp Runner.cpp -o Runner
 	./Runner 1 > output.txt
 
+clean:
+	rm -rf Runner output.txt
+
 # TARGET = Runner
 
 # ifndef DEPTH1
