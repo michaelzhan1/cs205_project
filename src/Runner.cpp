@@ -1,4 +1,7 @@
 #include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
 #include "GameState.h"
 #include "ChessEngine.h"
 
@@ -20,12 +23,37 @@ public:
   }
     
   void run() {
+    int turn = 1;
+
+    std::ofstream fh;
+    fh.open("output.pgn");
+    fh << "[White \"Engine1\"]\n";
+    fh << "[Black \"Engine2\"]\n";
+    fh << "\n";
+
     std::cout << state_.getBoard() << "\n";
     while (!state_.isGameOver()) {
       engine_.evalState(state_,engine_.getDepth());
       std::cout << state_.getBoard() << "\n";
       std::cout << state_.getPrevMoveSan() << "\n";
+
+      if (state_.getCurrPlayer() == GameState::Player::BLACK) {
+        fh << turn << ". " << state_.getPrevMoveSan() << " ";
+      } else {
+        fh << state_.getPrevMoveSan() << " ";
+        turn++;
+      }
     } //while
+
+    if (state_.getBoard().isGameOver().second == GameResult::DRAW) {
+      fh << "1/2-1/2\n";
+    } else if (state_.getBoard().isGameOver().second == GameResult::LOSE && state_.getCurrPlayer() == GameState::Player::WHITE) {
+      fh << "0-1\n";
+    } else {
+      fh << "1-0\n";
+    }
+
+    fh.close();
   } //run
 };
 
