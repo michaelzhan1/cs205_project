@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <vector>
+#include <string>
 #include "chess-library-master/include/chess.hpp"
 
 using namespace chess;
@@ -24,6 +25,8 @@ class GameState {
   uint64_t getBoardHash() const;
   bool isGameOver() const;
   Player getCurrPlayer() const;
+  void setPrevMoveSan(std::string move);
+  std::string getPrevMoveSan() const;
   
   /* ===== TREE VARIABLES ===== */
   GameState * parent;
@@ -36,6 +39,7 @@ private:
   /* ===== BOARD ===== */
   Board board;
   std::vector<std::vector<char>> boardArray;
+  std::string prevMoveSan;
   void setBoardArray();
 }; //Class
 

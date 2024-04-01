@@ -10,7 +10,8 @@ GameState::GameState()
 GameState::GameState(const GameState &g)
   : parent (nullptr), children(), board(g.getBoardCopy()), boardArray(8, std::vector<char> (8))
 {
-  setBoardArray();  
+  setBoardArray();
+  setPrevMoveSan(g.getPrevMoveSan());
 } //Copy
 
 /* ===== BOARD STATE ===== */
@@ -49,9 +50,18 @@ GameState::Player GameState::getCurrPlayer() const {
     : GameState::Player::BLACK;
 } //getCurrPlayer
 
+std::string GameState::getPrevMoveSan() const {
+  return prevMoveSan;
+} //getPrevMove
+
+void GameState::setPrevMoveSan(std::string move) {
+  prevMoveSan = move;
+} //setPrevMove
+
 /* ===== INTERACTION ===== */
 void GameState::addChild(Move m) {
   GameState next(*this);
+  next.prevMoveSan = uci::moveToSan(next.getBoard(), m);
   next.getBoard().makeMove(m);
   next.parent = this;
   children.push_back(next);
