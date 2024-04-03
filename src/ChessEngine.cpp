@@ -39,8 +39,7 @@ double ChessEngine::scorePosition(GameState game) {
     nVal = 320,
     bVal = 330,
     rVal = 500,
-    qVal = 900,
-    kVal = 2000;
+    qVal = 900;
 
   //pos values
   int PAWN_W_PST[] = {
@@ -266,4 +265,6 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
   if (depth == depth_) {
     gs = bestState;
   }
+
+  return bestScore;
 }
