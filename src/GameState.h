@@ -19,6 +19,7 @@ class GameState {
 
   /* ===== BOARD STATE ===== */
   Board& getBoard();
+  void setBoard(Board b);
   Board getBoardCopy() const;
   std::vector<std::vector<char>> getBoardArray() const;
   Bitboard getBitBoard() const;

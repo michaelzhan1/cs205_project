@@ -19,6 +19,11 @@ Board& GameState::getBoard() {
   return board;
 } //getBoard
 
+void GameState::setBoard(Board b) {
+  board = b;
+  setBoardArray();
+} //setBoard
+
 Board GameState::getBoardCopy() const {
   return board;
 } //getBoard
