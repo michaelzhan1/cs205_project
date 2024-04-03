@@ -2,12 +2,17 @@ CXX = g++
 CXXFLAGS = -std=c++20 -Wall
 
 test:
-	rm -rf Runner output.txt
+	rm -rf Runner output.txt output.pgn
 	$(CXX) $(CXXFLAGS) GameState.cpp ChessEngine.cpp Runner.cpp -o Runner
-	./Runner 2 > output.txt
+	./Runner 3 > output.txt
+
+external:
+	rm -rf RunnerExternal output.txt output.pgn
+	$(CXX) $(CXXFLAGS) GameState.cpp ChessEngine.cpp ExternalPlayer.cpp RunnerExternal.cpp -o RunnerExternal
+	./RunnerExternal 3
 
 clean:
-	rm -rf Runner output.txt
+	rm -rf Runner RunnerExternal output.txt output.pgn
 
 # TARGET = Runner
 

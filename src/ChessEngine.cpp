@@ -178,8 +178,8 @@ double ChessEngine::scorePosition(GameState game) {
 } //scorePos
 
 double ChessEngine::evalState(GameState &gs, int depth) {
-    
-  if (depth == 0) {
+  // end recursion if game is over (don't search past a repetition draw)
+  if (depth == 0 || gs.isGameOver()) {
     return scorePosition(gs);
   }
 
@@ -196,6 +196,13 @@ double ChessEngine::evalState(GameState &gs, int depth) {
   }
   for (auto child : gs.children) {
     testScore = evalState(child, depth - 1);
+    // temporary fix for checkmate issue, weigh immediate checkmate more
+    if (testScore == 100000) {
+      testScore += depth;
+    }
+    if (testScore == -100000) {
+      testScore -= depth;
+    }
     if (gs.getCurrPlayer() == 0) {
         if (testScore > bestScore) {
             bestScore = testScore;
@@ -214,9 +221,5 @@ double ChessEngine::evalState(GameState &gs, int depth) {
     gs = bestState;
   }
 
-  if (gs.children.size() == 0) {
-    return scorePosition(gs);
-  } else {
-    return bestScore;
-  }
+  return bestScore;
 }
