@@ -19,16 +19,6 @@ ab:
 clean:
 	rm -rf Runner RunnerExternal output.txt output.pgn
 
-# TARGET = Runner
-
-# ifndef DEPTH1
-# 	DEPTH1 = 5
-# endif
-
-# ifndef DEPTH2
-# 	DEPTH2 = 5
-# endif
-
 # all: $(TARGET)
 
 # $(TARGET): Runner.o

@@ -7,21 +7,15 @@
 #include "ChessEngine.h"
 
 class Runner {
-  // ChessEngine engines[2] = {ChessEngine(0), ChessEngine(1)};
   ChessEngine engine_;
   GameState state_;
 
 public:
-  // Runner(ChessEngine engine1, ChessEngine engine2) : engines {engine1, engine2}, state() {
-   
-  // }
+  Runner (ChessEngine& engine) : engine_(engine), state_() {
+  } //Constructor
 
-  Runner (ChessEngine& engine) : engine_(engine), state_() {}
-
-  // Destructor
   ~Runner() {
-
-  }
+  } //Destructor
     
   void run() {
     int turn = 1;
@@ -94,20 +88,6 @@ public:
 
 
 int main (int argc, char* argv[]) {
-  // if (argc != 3) {
-  //   std::cout << "Usage: ./Runner <engine1 depth> <engine2 depth>" << std::endl;
-  //   return 1;
-  // }
-
-  // int depth1 = std::stoi(argv[1]);
-  // int depth2 = std::stoi(argv[2]);
-
-  // ChessEngine engine1 = ChessEngine(depth1);
-  // ChessEngine engine2 = ChessEngine(depth2);
-
-  // Runner runner = Runner(engine1, engine2);
-  // runner.run();
-
   int depth = std::stoi(argv[1]);
 
   if (argc == 3 && argv[2] == std::string("ab")) {
