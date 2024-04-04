@@ -6,6 +6,8 @@
 #include "GameState.h"
 #include "ChessEngine.h"
 
+const bool DEBUG = false;
+
 class Runner {
   ChessEngine engine_;
   GameState state_;
@@ -26,10 +28,10 @@ public:
     fh << "[Black \"Engine2\"]\n";
     fh << "\n";
 
-    std::cout << state_.getBoard() << "\n";
+    if (DEBUG) std::cout << state_.getBoard() << "\n";
     while (!state_.isGameOver()) {
       engine_.evalState(state_,engine_.getDepth());
-      std::cout << state_.getBoard() << "\n";
+      if (DEBUG) std::cout << state_.getBoard() << "\n";
       std::cout << state_.getPrevMoveSan() << "\n";
 
       if (state_.getCurrPlayer() == GameState::Player::BLACK) {
@@ -60,10 +62,10 @@ public:
     fh << "[Black \"Engine2\"]\n";
     fh << "\n";
 
-    std::cout << state_.getBoard() << "\n";
+    if (DEBUG) std::cout << state_.getBoard() << "\n";
     while (!state_.isGameOver()) {
       engine_.evalStateAlphaBeta(state_, engine_.getDepth(), -DBL_MAX, DBL_MAX);
-      std::cout << state_.getBoard() << "\n";
+      if (DEBUG) std::cout << state_.getBoard() << "\n";
       std::cout << state_.getPrevMoveSan() << "\n";
 
       if (state_.getCurrPlayer() == GameState::Player::BLACK) {

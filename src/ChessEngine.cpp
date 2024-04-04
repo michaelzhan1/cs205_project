@@ -8,7 +8,7 @@ ChessEngine::ChessEngine(int depth) {
 }
 
 ChessEngine::~ChessEngine() {
-    std::cout << "Engine Killed" << std::endl;
+  std::cout << "Engine Killed" << std::endl;
 }
 
 int ChessEngine::getDepth() {
