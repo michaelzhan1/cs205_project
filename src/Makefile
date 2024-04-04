@@ -4,7 +4,7 @@ CXXFLAGS = -std=c++20 -Wall
 test:
 	rm -rf Runner output.txt output.pgn
 	$(CXX) $(CXXFLAGS) GameState.cpp ChessEngine.cpp Runner.cpp -o Runner
-	./Runner 3 > output.txt
+	./Runner 2 > output.txt
 
 external:
 	rm -rf RunnerExternal output.txt output.pgn
