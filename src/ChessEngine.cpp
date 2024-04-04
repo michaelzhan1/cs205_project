@@ -183,7 +183,7 @@ double ChessEngine::evalState(GameState &gs, int depth) {
   }
 
   compChildren(gs);
-  GameState bestState;
+  GameState* bestState = nullptr;
 
   double bestScore;
   double testScore;
@@ -194,7 +194,7 @@ double ChessEngine::evalState(GameState &gs, int depth) {
     bestScore = 100000000;
   }
   for (auto child : gs.children) {
-    testScore = evalState(child, depth - 1);
+    testScore = evalState(*child, depth - 1);
     // temporary fix for checkmate issue, weigh immediate checkmate more
     if (testScore == 100000) {
       testScore += depth;
@@ -217,7 +217,7 @@ double ChessEngine::evalState(GameState &gs, int depth) {
   }
 //   std::cout << "BEST SCORE FOUND: " << bestScore << "\n";
   if (depth == depth_) {
-    gs = bestState;
+    gs = *bestState;
   }
 
   return bestScore;  
@@ -229,7 +229,7 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
   }
 
   compChildren(gs);
-  GameState bestState;
+  GameState* bestState;
 
   double bestScore;
   double testScore;
@@ -240,7 +240,7 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
     bestScore = 100000000;
   }
   for (auto child : gs.children) {
-    testScore = evalStateAlphaBeta(child, depth - 1, alpha, beta);
+    testScore = evalStateAlphaBeta(*child, depth - 1, alpha, beta);
     if (gs.getCurrPlayer() == 0) {
       if (testScore > bestScore) {
         bestScore = testScore;
@@ -263,7 +263,7 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
   }
 //   std::cout << "BEST SCORE FOUND: " << bestScore << "\n";
   if (depth == depth_) {
-    gs = bestState;
+    gs = *bestState;
   }
 
   return bestScore;

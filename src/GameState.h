@@ -13,6 +13,7 @@ class GameState {
   /* ===== CONSTRUCTORS ===== */
   GameState();
   GameState(const GameState &g);
+  ~GameState();
 
   /* ===== BOARD VARIABLES ===== */
   enum Player { WHITE, BLACK };
@@ -31,7 +32,7 @@ class GameState {
   
   /* ===== TREE VARIABLES ===== */
   GameState * parent;
-  std::vector<GameState> children;
+  std::vector<GameState*> children;
 
   /* ===== INTERACTION ===== */
   void addChild(Move m);
