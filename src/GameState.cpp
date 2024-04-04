@@ -65,9 +65,9 @@ void GameState::setPrevMoveSan(std::string move) {
 
 /* ===== INTERACTION ===== */
 void GameState::addChild(Move m) {
-  GameState next(*this);
-  next.prevMoveSan = uci::moveToSan(next.getBoard(), m);
-  next.getBoard().makeMove(m);
-  next.parent = this;
-  children.push_back(next);
+  GameState* next = new GameState(*this);
+  next->prevMoveSan = uci::moveToSan(next->getBoard(), m);
+  next->getBoard().makeMove(m);
+  next->parent = this;
+  children.push_back(*next);
 } //move
