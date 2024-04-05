@@ -31,7 +31,7 @@ void GameState::setBoard(Board b) {
 } //setBoard
 
 Board GameState::getBoardCopy() const {
-  return board;
+  return Board(board.getFen());
 } //getBoard
 
 void GameState::setBoardArray() {
