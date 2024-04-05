@@ -22,8 +22,9 @@ void ChessEngine::setDepth(int depth) {
 void ChessEngine::compChildren(GameState& game) {
     Movelist moves;
     movegen::legalmoves(moves, game.getBoard());
-
+    
     for (const auto &move : moves) {
+      std::cout << move << "\n";
         game.addChild(move);
     } //for
 }
@@ -227,11 +228,13 @@ double ChessEngine::evalState(GameState gs, int depth) {
 }
 
 double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, double beta) {
-  if (depth == 0 || gs.isGameOver()) {
+    if (depth == 0 || gs.isGameOver()) {
     return scorePosition(gs);
   }
 
-  compChildren(gs);
+    Movelist moves;
+    movegen::legalmoves(moves, gs.getBoard());
+  
   Move bestMove;
   
   double bestScore;
@@ -242,10 +245,8 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
   else {
     bestScore = 100000000;
   }
-  for (auto child : gs.children) {
-    std::cout << "ABOUT TO TRY: " << child << "\n";
+  for (auto child : moves) {
     gs.getBoard().makeMove(child);
-    std::cout << "TRYING:\n" << gs.getBoard();
     testScore = evalStateAlphaBeta(gs, depth - 1, alpha, beta);
     gs.getBoard().unmakeMove(child);
     
@@ -271,6 +272,7 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
   }
 //   std::cout << "BEST SCORE FOUND: " << bestScore << "\n";
   if (depth == depth_) {
+    std::cout << uci::moveToSan(gs.getBoard(), bestMove);
     gs.getBoard().makeMove(bestMove);
   }
 
