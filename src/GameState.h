@@ -32,10 +32,12 @@ class GameState {
   
   /* ===== TREE VARIABLES ===== */
   GameState * parent;
-  std::vector<GameState*> children;
+  std::vector<Move> children;
 
   /* ===== INTERACTION ===== */
   void addChild(Move m);
+  void makeMove(Move m);
+  void unmakeMove(Move m);
   
 private:
   /* ===== BOARD ===== */

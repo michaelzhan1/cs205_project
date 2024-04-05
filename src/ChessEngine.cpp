@@ -21,7 +21,7 @@ void ChessEngine::setDepth(int depth) {
 
 void ChessEngine::compChildren(GameState& game) {
     Movelist moves;
-    movegen::legalmoves(moves, game.getBoardCopy());
+    movegen::legalmoves(moves, game.getBoard());
 
     for (const auto &move : moves) {
         game.addChild(move);
@@ -176,15 +176,16 @@ double ChessEngine::scorePosition(GameState game) {
   return eval;
 } //scorePos
 
-double ChessEngine::evalState(GameState &gs, int depth) {
+double ChessEngine::evalState(GameState gs, int depth) {
   // end recursion if game is over (don't search past a repetition draw)
   if (depth == 0 || gs.isGameOver()) {
     return scorePosition(gs);
   }
 
   compChildren(gs);
-  GameState* bestState = nullptr;
-
+  //GameState* bestState = nullptr;
+  Move bestMove;
+  
   double bestScore;
   double testScore;
   if (gs.getCurrPlayer() == 0) {
@@ -194,7 +195,9 @@ double ChessEngine::evalState(GameState &gs, int depth) {
     bestScore = 100000000;
   }
   for (auto child : gs.children) {
-    testScore = evalState(*child, depth - 1);
+    gs.getBoard().makeMove(child);
+    testScore = evalState(gs, depth - 1);
+    gs.getBoard().unmakeMove(child);
     // temporary fix for checkmate issue, weigh immediate checkmate more
     if (testScore == 100000) {
       testScore += depth;
@@ -205,19 +208,19 @@ double ChessEngine::evalState(GameState &gs, int depth) {
     if (gs.getCurrPlayer() == 0) {
         if (testScore > bestScore) {
             bestScore = testScore;
-            bestState = child;
+            bestMove = child;
         }
     }
     else {
         if (testScore < bestScore) {
             bestScore = testScore;
-            bestState = child;
+            bestMove = child;
         }
-        }
+    }
   }
 //   std::cout << "BEST SCORE FOUND: " << bestScore << "\n";
   if (depth == depth_) {
-    gs = *bestState;
+    gs.getBoard().makeMove(bestMove);;
   }
 
   return bestScore;  
@@ -229,8 +232,8 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
   }
 
   compChildren(gs);
-  GameState* bestState;
-
+  Move bestMove;
+  
   double bestScore;
   double testScore;
   if (gs.getCurrPlayer() == 0) {
@@ -240,18 +243,23 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
     bestScore = 100000000;
   }
   for (auto child : gs.children) {
-    testScore = evalStateAlphaBeta(*child, depth - 1, alpha, beta);
+    std::cout << "ABOUT TO TRY: " << child << "\n";
+    gs.getBoard().makeMove(child);
+    std::cout << "TRYING:\n" << gs.getBoard();
+    testScore = evalStateAlphaBeta(gs, depth - 1, alpha, beta);
+    gs.getBoard().unmakeMove(child);
+    
     if (gs.getCurrPlayer() == 0) {
       if (testScore > bestScore) {
         bestScore = testScore;
-        bestState = child;
+        bestMove = child;
       }
       alpha = std::max(alpha, bestScore);
     }
     else {
       if (testScore < bestScore) {
           bestScore = testScore;
-          bestState = child;
+          bestMove = child;
       }
       beta = std::min(beta, bestScore);
     }
@@ -263,7 +271,7 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
   }
 //   std::cout << "BEST SCORE FOUND: " << bestScore << "\n";
   if (depth == depth_) {
-    gs = *bestState;
+    gs.getBoard().makeMove(bestMove);
   }
 
   return bestScore;

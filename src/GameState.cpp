@@ -15,9 +15,7 @@ GameState::GameState(const GameState &g)
 } //Copy
 
 GameState::~GameState() {
-  for (GameState* g : children) {
-    delete g;
-  } //for
+
 } //Destructor
 
 /* ===== BOARD STATE ===== */
@@ -71,9 +69,15 @@ void GameState::setPrevMoveSan(std::string move) {
 
 /* ===== INTERACTION ===== */
 void GameState::addChild(Move m) {
-  GameState* next = new GameState(*this);
-  next->prevMoveSan = uci::moveToSan(next->getBoard(), m);
-  next->getBoard().makeMove(m);
-  next->parent = this;
-  children.push_back(next);
+  children.push_back(m);
 } //move
+
+void GameState::makeMove(Move m) {
+  board.makeMove(m);
+  setBoardArray();
+} //makeMove
+
+void GameState::unmakeMove(Move m) {
+  board.unmakeMove(m);
+  setBoardArray();
+} //makeMove
