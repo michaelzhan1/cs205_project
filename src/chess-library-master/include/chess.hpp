@@ -31,7 +31,6 @@ VERSION: 0.6.38
 #ifndef CHESS_HPP
 #define CHESS_HPP
 
-
 #include <functional>
 
 
@@ -1858,8 +1857,8 @@ class Board {
         // Validate side to move
         assert((at(move.from()) < Piece::BLACKPAWN) == (stm_ == Color::WHITE));
 
-        prev_states_.emplace_back(key_, cr_, ep_sq_, hfm_, captured);
-
+        //prev_states_.emplace_back(key_, cr_, ep_sq_, hfm_, captured);
+                
         hfm_++;
         plies_++;
 

@@ -8,7 +8,7 @@
 #include <string>
 #include <string_view>
 #include <vector>
-
+#include <iostream>
 #include "attacks_fwd.hpp"
 #include "color.hpp"
 #include "constants.hpp"
@@ -195,9 +195,9 @@ class Board {
 
         // Validate side to move
         assert((at(move.from()) < Piece::BLACKPAWN) == (stm_ == Color::WHITE));
-
+        
         prev_states_.emplace_back(key_, cr_, ep_sq_, hfm_, captured);
-
+                
         hfm_++;
         plies_++;
 
