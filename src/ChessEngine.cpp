@@ -16,7 +16,6 @@ ChessEngine::ChessEngine(int depth) {
 } //Constructor
 
 ChessEngine::~ChessEngine() {
-  std::cout << "Engine Killed" << std::endl;
 } //Destructor
 
 int ChessEngine::getDepth() {
