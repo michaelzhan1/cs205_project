@@ -4,5 +4,7 @@
 *.o
 output.txt
 output.pgn
+abOutput.txt
+testOutput.txt
 Runner
 RunnerExternal
