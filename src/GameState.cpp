@@ -2,22 +2,18 @@
 
 /* ===== CONSTRUCTORS ===== */
 GameState::GameState()
-  : parent (nullptr), children (), board (), boardArray(8, std::vector<char> (8))
+  : children (), board (), boardArray(8, std::vector<char> (8))
 {
   setBoardArray();
 } //Default
 
 GameState::GameState(const GameState &g)
-  : parent (nullptr), children(), board(g.getBoardCopy()), boardArray(8, std::vector<char> (8))
+  : children(), board(g.getBoardCopy()), boardArray(8, std::vector<char> (8))
 {
   setBoardArray();
-  setPrevMoveSan(g.getPrevMoveSan());
 } //Copy
 
 GameState::~GameState() {
-  for (GameState* g : children) {
-    delete g;
-  } //for
 } //Destructor
 
 /* ===== BOARD STATE ===== */
@@ -61,19 +57,17 @@ GameState::Player GameState::getCurrPlayer() const {
     : GameState::Player::BLACK;
 } //getCurrPlayer
 
-std::string GameState::getPrevMoveSan() const {
-  return prevMoveSan;
-} //getPrevMove
-
-void GameState::setPrevMoveSan(std::string move) {
-  prevMoveSan = move;
-} //setPrevMove
-
 /* ===== INTERACTION ===== */
 void GameState::addChild(Move m) {
-  GameState* next = new GameState(*this);
-  next->prevMoveSan = uci::moveToSan(next->getBoard(), m);
-  next->getBoard().makeMove(m);
-  next->parent = this;
-  children.push_back(next);
+  children.push_back(m);
 } //move
+
+void GameState::makeMove(Move m) {
+  board.makeMove(m);
+  setBoardArray();
+} //makeMove
+
+void GameState::unmakeMove(Move m) {
+  board.unmakeMove(m);
+  setBoardArray();
+} //makeMove

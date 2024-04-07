@@ -27,21 +27,19 @@ class GameState {
   uint64_t getBoardHash() const;
   bool isGameOver() const;
   Player getCurrPlayer() const;
-  void setPrevMoveSan(std::string move);
-  std::string getPrevMoveSan() const;
   
   /* ===== TREE VARIABLES ===== */
-  GameState * parent;
-  std::vector<GameState*> children;
+  std::vector<Move> children;
 
   /* ===== INTERACTION ===== */
   void addChild(Move m);
+  void makeMove(Move m);
+  void unmakeMove(Move m);
   
 private:
   /* ===== BOARD ===== */
   Board board;
   std::vector<std::vector<char>> boardArray;
-  std::string prevMoveSan;
   void setBoardArray();
 }; //Class
 
