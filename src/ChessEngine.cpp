@@ -13,29 +13,28 @@ ChessEngine::ChessEngine(int depth) {
     QUEEN_B_PST[i] = QUEEN_W_PST[63-i];
     KING_B_PST[i] = KING_W_PST[63-i];
   } //for
-}
+} //Constructor
 
 ChessEngine::~ChessEngine() {
   std::cout << "Engine Killed" << std::endl;
-}
+} //Destructor
 
 int ChessEngine::getDepth() {
   return depth_;
-}
+} //getDepth
 
 void ChessEngine::setDepth(int depth) {
   depth_ = depth;
-}
+} //setDepth
 
 void ChessEngine::compChildren(GameState& game) {
   Movelist moves;
   movegen::legalmoves(moves, game.getBoard());
     
   for (const auto &move : moves) {
-    std::cout << move << "\n";
     game.addChild(move);
   } //for
-}
+} //compChildren
 
 double ChessEngine::scorePosition(GameState game) {
   /* ===== HCE's taken from Sophia, Bartek Spitza ===== */
@@ -97,7 +96,7 @@ double ChessEngine::evalState(GameState &gs, int depth) {
   // end recursion if game is over (don't search past a repetition draw)
   if (depth == 0 || gs.isGameOver()) {
     return scorePosition(gs);
-  }
+  } //if
 
   Movelist moves;
   movegen::legalmoves(moves, gs.getBoard());
@@ -107,10 +106,10 @@ double ChessEngine::evalState(GameState &gs, int depth) {
   double testScore;
   if (gs.getCurrPlayer() == 0) {
     bestScore = -100000000;
-  }
-  else {
+  } else {
     bestScore = 100000000;
-  }
+  } //if
+  
   for (auto child : moves) {
     gs.getBoard().makeMove(child);
     testScore = evalState(gs, depth - 1);
@@ -118,36 +117,38 @@ double ChessEngine::evalState(GameState &gs, int depth) {
     // temporary fix for checkmate issue, weigh immediate checkmate more
     if (testScore == 100000) {
       testScore += depth;
-    }
+    } //if
+    
     if (testScore == -100000) {
       testScore -= depth;
-    }
+    } //if
+    
     if (gs.getCurrPlayer() == 0) {
       if (testScore > bestScore) {
         bestScore = testScore;
         bestMove = child;
-      }
-    }
+      } //if
+    } //if
     else {
       if (testScore < bestScore) {
         bestScore = testScore;
         bestMove = child;
-      }
-    }
-  }
-  //   std::cout << "BEST SCORE FOUND: " << bestScore << "\n";
+      } //if
+    } //if
+  } //for
+
   if (depth == depth_) {
-    std::cout << uci::moveToSan(gs.getBoard(), bestMove);
+    std::cout << uci::moveToSan(gs.getBoard(), bestMove) << "\n";
     gs.getBoard().makeMove(bestMove);
-  }
+  } //if
 
   return bestScore;  
-}
+} //evalState
 
 double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, double beta) {
   if (depth == 0 || gs.isGameOver()) {
     return scorePosition(gs);
-  }
+  } //if
 
   Movelist moves;
   movegen::legalmoves(moves, gs.getBoard());
@@ -158,10 +159,10 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
   double testScore;
   if (gs.getCurrPlayer() == 0) {
     bestScore = -100000000;
-  }
-  else {
+  } else {
     bestScore = 100000000;
-  }
+  } //if
+  
   for (auto child : moves) {
     gs.getBoard().makeMove(child);
     testScore = evalStateAlphaBeta(gs, depth - 1, alpha, beta);
@@ -171,27 +172,27 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
       if (testScore > bestScore) {
         bestScore = testScore;
         bestMove = child;
-      }
+      } //if
       alpha = std::max(alpha, bestScore);
-    }
+    } //if
     else {
       if (testScore < bestScore) {
         bestScore = testScore;
         bestMove = child;
-      }
+      } //if
       beta = std::min(beta, bestScore);
-    }
+    } //if
 
     // pruning condition
     if (beta <= alpha) {
       break;
-    }
-  }
-  //   std::cout << "BEST SCORE FOUND: " << bestScore << "\n";
+    } //if
+  } //for
+
   if (depth == depth_) {
-    std::cout << uci::moveToSan(gs.getBoard(), bestMove);
+    std::cout << uci::moveToSan(gs.getBoard(), bestMove) << "\n";
     gs.getBoard().makeMove(bestMove);
-  }
+  } //if
 
   return bestScore;
-}
+} //evalStateAlphaBeta
