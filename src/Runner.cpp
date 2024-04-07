@@ -32,12 +32,12 @@ public:
     while (!state_.isGameOver()) {
       engine_.evalState(state_,engine_.getDepth());
       if (DEBUG) std::cout << state_.getBoard() << "\n";
-      std::cout << state_.getPrevMoveSan() << "\n";
-
+      //Print SAN
+      
       if (state_.getCurrPlayer() == GameState::Player::BLACK) {
-        fh << turn << ". " << state_.getPrevMoveSan() << " ";
+        //Print SAN
       } else {
-        fh << state_.getPrevMoveSan() << " ";
+        //print SAN
         turn++;
       }
     } //while
@@ -66,12 +66,12 @@ public:
     while (!state_.isGameOver()) {
       engine_.evalStateAlphaBeta(state_, engine_.getDepth(), -DBL_MAX, DBL_MAX);
       if (DEBUG) std::cout << state_.getBoard() << "\n";
-      std::cout << state_.getPrevMoveSan() << "\n";
+      //Print SAN
 
       if (state_.getCurrPlayer() == GameState::Player::BLACK) {
-        fh << turn << ". " << state_.getPrevMoveSan() << " ";
+        //Print SAN
       } else {
-        fh << state_.getPrevMoveSan() << " ";
+        //Print SAN
         turn++;
       }
     } //while

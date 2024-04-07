@@ -27,8 +27,6 @@ class GameState {
   uint64_t getBoardHash() const;
   bool isGameOver() const;
   Player getCurrPlayer() const;
-  void setPrevMoveSan(std::string move);
-  std::string getPrevMoveSan() const;
   
   /* ===== TREE VARIABLES ===== */
   std::vector<Move> children;
@@ -42,7 +40,6 @@ private:
   /* ===== BOARD ===== */
   Board board;
   std::vector<std::vector<char>> boardArray;
-  std::string prevMoveSan;
   void setBoardArray();
 }; //Class
 
