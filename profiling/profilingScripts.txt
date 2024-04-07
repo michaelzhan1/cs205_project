@@ -1,0 +1,5 @@
+    OUTPUT CALL GRAPH TO OUTPUTNAME.pdf
+    /opt/homebrew/bin/pprof --pdf ./Runner test.prof > OUTPUTNAME.pdf
+
+    RUN PROFILER ON TEST
+    g++ -std=c++20 -Wall -L$(brew --prefix gperftools)/lib -lprofiler GameState.cpp ChessEngine.cpp Runner.cpp -o Runner
