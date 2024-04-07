@@ -20,71 +20,45 @@ public:
   } //Destructor
     
   void run() {
-    int turn = 1;
-
-    std::ofstream fh;
-    fh.open("output.pgn");
-    fh << "[White \"Engine1\"]\n";
-    fh << "[Black \"Engine2\"]\n";
-    fh << "\n";
+    std::cout << "[White \"Engine1\"]\n";
+    std::cout << "[Black \"Engine2\"]\n";
+    std::cout << "\n";
 
     if (DEBUG) std::cout << state_.getBoard() << "\n";
     while (!state_.isGameOver()) {
       engine_.evalState(state_,engine_.getDepth());
-      if (DEBUG) std::cout << state_.getBoard() << "\n";
-      //Print SAN
-      
-      if (state_.getCurrPlayer() == GameState::Player::BLACK) {
-        //Print SAN
-      } else {
-        //print SAN
-        turn++;
-      }
+      if (DEBUG) std::cout << state_.getBoard() << "\n";      
     } //while
 
     if (state_.getBoard().isGameOver().second == GameResult::DRAW) {
-      fh << "1/2-1/2\n";
+      std::cout << "1/2-1/2\n";
     } else if (state_.getBoard().isGameOver().second == GameResult::LOSE && state_.getCurrPlayer() == GameState::Player::WHITE) {
-      fh << "0-1\n";
+      std::cout << "0-1\n";
     } else {
-      fh << "1-0\n";
-    }
-
-    fh.close();
+      std::cout << "1-0\n";
+    } //if
   } //run
 
   void runAlphaBeta() {
     int turn = 1;
 
-    std::ofstream fh;
-    fh.open("output.pgn");
-    fh << "[White \"Engine1\"]\n";
-    fh << "[Black \"Engine2\"]\n";
-    fh << "\n";
+    std::cout << "[White \"Engine1\"]\n";
+    std::cout << "[Black \"Engine2\"]\n";
+    std::cout << "\n";
 
     if (DEBUG) std::cout << state_.getBoard() << "\n";
     while (!state_.isGameOver()) {
       engine_.evalStateAlphaBeta(state_, engine_.getDepth(), -DBL_MAX, DBL_MAX);
       if (DEBUG) std::cout << state_.getBoard() << "\n";
-      //Print SAN
-
-      if (state_.getCurrPlayer() == GameState::Player::BLACK) {
-        //Print SAN
-      } else {
-        //Print SAN
-        turn++;
-      }
     } //while
 
     if (state_.getBoard().isGameOver().second == GameResult::DRAW) {
-      fh << "1/2-1/2\n";
+      std::cout << "1/2-1/2\n";
     } else if (state_.getBoard().isGameOver().second == GameResult::LOSE && state_.getCurrPlayer() == GameState::Player::WHITE) {
-      fh << "0-1\n";
+      std::cout << "0-1\n";
     } else {
-      fh << "1-0\n";
-    }
-
-    fh.close();
+      std::cout << "1-0\n";
+    } //if
   } //runAlphaBeta
 };
 
