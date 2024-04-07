@@ -40,8 +40,6 @@ public:
   } //run
 
   void runAlphaBeta() {
-    int turn = 1;
-
     std::cout << "[White \"Engine1\"]\n";
     std::cout << "[Black \"Engine2\"]\n";
     std::cout << "\n";
