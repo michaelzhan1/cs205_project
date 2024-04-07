@@ -31,7 +31,6 @@ class GameState {
   std::string getPrevMoveSan() const;
   
   /* ===== TREE VARIABLES ===== */
-  GameState * parent;
   std::vector<Move> children;
 
   /* ===== INTERACTION ===== */

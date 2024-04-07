@@ -2,20 +2,19 @@
 
 /* ===== CONSTRUCTORS ===== */
 GameState::GameState()
-  : parent (nullptr), children (), board (), boardArray(8, std::vector<char> (8))
+  : children (), board (), boardArray(8, std::vector<char> (8))
 {
   setBoardArray();
 } //Default
 
 GameState::GameState(const GameState &g)
-  : parent (nullptr), children(), board(g.getBoardCopy()), boardArray(8, std::vector<char> (8))
+  : children(), board(g.getBoardCopy()), boardArray(8, std::vector<char> (8))
 {
   setBoardArray();
   setPrevMoveSan(g.getPrevMoveSan());
 } //Copy
 
 GameState::~GameState() {
-
 } //Destructor
 
 /* ===== BOARD STATE ===== */
