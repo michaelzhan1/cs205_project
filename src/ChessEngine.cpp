@@ -42,12 +42,12 @@ double ChessEngine::scorePosition(GameState& game) {
   else if (res.second == GameResult::LOSE) return game.getCurrPlayer() == GameState::Player::WHITE ? MIN_EVAL : MAX_EVAL;
   
   int eval = 0;
-  game.setBoardArray();
-  std::vector<std::vector<char>> barr = game.getBoardArray();
+  
+  //std::vector<std::vector<char>> barr = game.getBoardArray();
 
   for (int i = 0; i < 8; i++) {
     for (int j = 0; j < 8; j++) {
-      switch (barr[i][j]) {
+      switch (static_cast<std::string>(game.getBoard().board_[i * 8 + j]).at(0)) {
       case 'P':
         eval += pVal + PAWN_W_PST[i * 8 + j];
         break;
