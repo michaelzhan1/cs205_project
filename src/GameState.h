@@ -22,8 +22,6 @@ class GameState {
   Board& getBoard();
   void setBoard(Board b);
   Board getBoardCopy() const;
-  void setBoardArray();
-  std::vector<std::vector<char>> getBoardArray() const;
   Bitboard getBitBoard() const;
   uint64_t getBoardHash() const;
   bool isGameOver() const;
@@ -40,7 +38,6 @@ class GameState {
 private:
   /* ===== BOARD ===== */
   Board board;
-  std::vector<std::vector<char>> boardArray;
 }; //Class
 
 #endif
