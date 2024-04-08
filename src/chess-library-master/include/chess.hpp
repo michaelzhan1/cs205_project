@@ -1697,7 +1697,7 @@ class Board {
     using U64 = std::uint64_t;
 
    public:
-  std::array<Piece, 64> board_       = {};
+    std::array<Piece, 64> board_       = {};
     class CastlingRights {
        public:
         enum class Side : uint8_t { KING_SIDE, QUEEN_SIDE };
