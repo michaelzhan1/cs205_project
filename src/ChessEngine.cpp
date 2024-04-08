@@ -35,54 +35,53 @@ void ChessEngine::compChildren(GameState& game) {
   } //for
 } //compChildren
 
-double ChessEngine::scorePosition(GameState game) {
+double ChessEngine::scorePosition(GameState& game) {
   /* ===== HCE's taken from Sophia, Bartek Spitza ===== */
-  
-
   std::pair<GameResultReason, GameResult> res = game.getBoard().isGameOver();
   if (res.second == GameResult::DRAW) return 0;
   else if (res.second == GameResult::LOSE) return game.getCurrPlayer() == GameState::Player::WHITE ? MIN_EVAL : MAX_EVAL;
   
   int eval = 0;
-  std::vector<std::vector<char>> barr = game.getBoardArray();
+  
+  //std::vector<std::vector<char>> barr = game.getBoardArray();
 
   for (int i = 0; i < 8; i++) {
     for (int j = 0; j < 8; j++) {
-      switch (barr[i][j]) {
-      case 'P':
+      switch (game.getBoard().board_[i * 8 + j]) {
+      case 0:
         eval += pVal + PAWN_W_PST[i * 8 + j];
         break;
-      case 'N':
+      case 1:
         eval += nVal + KNIGHT_W_PST[i * 8 + j];
         break;
-      case 'B':
+      case 2:
         eval += bVal + BISHOP_W_PST[i * 8 + j];
         break;
-      case 'R':
+      case 3:
         eval += rVal + ROOK_W_PST[i * 8 + j];
         break;
-      case 'Q':
+      case 4:
         eval += qVal + QUEEN_W_PST[i * 8 + j];
         break;
-      case 'K':
+      case 5:
         eval += KING_W_PST[i * 8 + j];
         break;
-      case 'p':
+      case 6:
         eval -= pVal + PAWN_B_PST[i * 8 + j];
         break;
-      case 'n':
+      case 7:
         eval -= nVal + KNIGHT_B_PST[i * 8 + j];
         break;
-      case 'b':
+      case 8:
         eval -= bVal + BISHOP_B_PST[i * 8 + j];
         break;
-      case 'r':
+      case 9:
         eval -= rVal + ROOK_B_PST[i * 8 + j];
         break;
-      case 'q':
+      case 10:
         eval -= qVal + QUEEN_B_PST[i * 8 + j];
         break;
-      case 'k':
+      case 11:
         eval -= KING_B_PST[i * 8 + j];
         break;
       } //switch

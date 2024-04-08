@@ -2,15 +2,13 @@
 
 /* ===== CONSTRUCTORS ===== */
 GameState::GameState()
-  : children (), board (), boardArray(8, std::vector<char> (8))
+  : children (), board ()
 {
-  setBoardArray();
 } //Default
 
 GameState::GameState(const GameState &g)
-  : children(), board(g.getBoardCopy()), boardArray(8, std::vector<char> (8))
+  : children(), board(g.getBoardCopy())
 {
-  setBoardArray();
 } //Copy
 
 GameState::~GameState() {
@@ -23,22 +21,11 @@ Board& GameState::getBoard() {
 
 void GameState::setBoard(Board b) {
   board = b;
-  setBoardArray();
 } //setBoard
 
 Board GameState::getBoardCopy() const {
   return Board(board.getFen());
 } //getBoard
-
-void GameState::setBoardArray() {
-  for (int i = 0; i < 64; i++) {
-    boardArray[i/8][i%8] = std::string(board.at(i)).at(0);
-  } //for
-} //setBoardArray
-
-std::vector<std::vector<char>> GameState::getBoardArray() const {
-  return boardArray;
-} //getBoardArray
 
 Bitboard GameState::getBitBoard() const {
   return board.occ();
@@ -64,10 +51,8 @@ void GameState::addChild(Move m) {
 
 void GameState::makeMove(Move m) {
   board.makeMove(m);
-  setBoardArray();
 } //makeMove
 
 void GameState::unmakeMove(Move m) {
   board.unmakeMove(m);
-  setBoardArray();
 } //makeMove

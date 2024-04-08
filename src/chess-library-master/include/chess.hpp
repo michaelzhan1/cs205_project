@@ -1697,6 +1697,7 @@ class Board {
     using U64 = std::uint64_t;
 
    public:
+    std::array<Piece, 64> board_       = {};
     class CastlingRights {
        public:
         enum class Side : uint8_t { KING_SIDE, QUEEN_SIDE };
@@ -2355,7 +2356,6 @@ class Board {
 
     std::array<Bitboard, 6> pieces_bb_ = {};
     std::array<Bitboard, 2> occ_bb_    = {};
-    std::array<Piece, 64> board_       = {};
 
     U64 key_           = 0ULL;
     CastlingRights cr_ = {};
