@@ -189,11 +189,6 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
       } //if
       beta = std::min(beta, bestScore);
     } //if
-    if (depth == depth_) {
-      std::cout << "Alpha: " << alpha << " Beta: " << beta << "\n";
-      std::cout << "Move: " << uci::moveToSan(gs.getBoard(), bestMove) << " Score: " << bestScore << "\n";
-      std::cout << std::endl;
-    }
 
     // pruning condition
     if (beta <= alpha || alpha == 100000 || beta == -100000) {
