@@ -35,15 +35,14 @@ void ChessEngine::compChildren(GameState& game) {
   } //for
 } //compChildren
 
-double ChessEngine::scorePosition(GameState game) {
+double ChessEngine::scorePosition(GameState& game) {
   /* ===== HCE's taken from Sophia, Bartek Spitza ===== */
-  
-
   std::pair<GameResultReason, GameResult> res = game.getBoard().isGameOver();
   if (res.second == GameResult::DRAW) return 0;
   else if (res.second == GameResult::LOSE) return game.getCurrPlayer() == GameState::Player::WHITE ? MIN_EVAL : MAX_EVAL;
   
   int eval = 0;
+  game.setBoardArray();
   std::vector<std::vector<char>> barr = game.getBoardArray();
 
   for (int i = 0; i < 8; i++) {
