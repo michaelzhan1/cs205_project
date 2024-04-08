@@ -166,6 +166,14 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
     gs.getBoard().makeMove(child);
     testScore = evalStateAlphaBeta(gs, depth - 1, alpha, beta);
     gs.getBoard().unmakeMove(child);
+
+    if (testScore == 100000) {
+      testScore += depth;
+    } //if
+    
+    if (testScore == -100000) {
+      testScore -= depth;
+    } //if
     
     if (gs.getCurrPlayer() == 0) {
       if (testScore > bestScore) {
@@ -181,9 +189,14 @@ double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, d
       } //if
       beta = std::min(beta, bestScore);
     } //if
+    if (depth == depth_) {
+      std::cout << "Alpha: " << alpha << " Beta: " << beta << "\n";
+      std::cout << "Move: " << uci::moveToSan(gs.getBoard(), bestMove) << " Score: " << bestScore << "\n";
+      std::cout << std::endl;
+    }
 
     // pruning condition
-    if (beta <= alpha) {
+    if (beta <= alpha || alpha == 100000 || beta == -100000) {
       break;
     } //if
   } //for
