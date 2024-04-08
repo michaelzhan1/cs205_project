@@ -32,7 +32,7 @@ Board GameState::getBoardCopy() const {
 
 void GameState::setBoardArray() {
   for (int i = 0; i < 64; i++) {
-    boardArray[i/8][i%8] = std::string(board.at(i)).at(0);
+    //boardArray[i/8][i%8] = boardString.at(i);
   } //for
 } //setBoardArray
 
