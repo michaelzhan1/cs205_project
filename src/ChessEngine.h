@@ -92,9 +92,11 @@ private:
   int KING_B_PST[64];
   
 public:
+  #ifdef ANALYSIS
   // define public access variables for analysis
   double totalNodes = 0;
   double baseChildCount = 0;
+  #endif
 
   // Constructor
   ChessEngine(int depth);

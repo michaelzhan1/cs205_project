@@ -48,19 +48,24 @@ public:
     std::cout << "[White \"Engine1\"]\n";
     std::cout << "[Black \"Engine2\"]\n";
     std::cout << "\n";
-
+    
+    #ifdef ANALYSIS
     std::ofstream nodeCountOutput("output/ab_nodes_depth" + std::to_string(engine_.getDepth()) + "_T1" + ".txt");
     nodeCountOutput << "Player,nNodes,AvgChildrenPerNode,nBases" << std::endl;
+    #endif
 
     if (DEBUG) std::cout << state_.getBoard() << "\n";
     while (!state_.isGameOver()) {
       engine_.evalStateAlphaBeta(state_, engine_.getDepth(), -DBL_MAX, DBL_MAX);
       
+      #ifdef ANALYSIS
       // output info to file
       nodeCountOutput << state_.getCurrPlayer() << "," << engine_.totalNodes << "," << engine_.totalNodes/(engine_.totalNodes - engine_.baseChildCount) << "," << engine_.baseChildCount << std::endl;
       // reset variables
       engine_.totalNodes = 0;
       engine_.baseChildCount = 0;
+      #endif 
+
       if (DEBUG) std::cout << state_.getBoard() << "\n";
     } //while
 

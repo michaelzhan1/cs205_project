@@ -91,12 +91,16 @@ double ChessEngine::scorePosition(GameState& game) {
 } //scorePos
 
 double ChessEngine::evalState(GameState &gs, int depth) {
+  #ifdef ANALYSIS
   totalNodes++;
+  #endif
   // end recursion if game is over (don't search past a repetition draw)
   if (depth == 0 || gs.isGameOver()) {
+    #ifdef ANALYSIS
     if (depth == 0) {
       baseChildCount++;
     }
+    #endif
     return scorePosition(gs);
   } //if
 
@@ -148,12 +152,16 @@ double ChessEngine::evalState(GameState &gs, int depth) {
 } //evalState
 
 double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, double beta) {
+  #ifdef ANALYSIS
   totalNodes++;
+  #endif
   // end recursion if game is over (don't search past a repetition draw)
   if (depth == 0 || gs.isGameOver()) {
+    #ifdef ANALYSIS
     if (depth == 0) {
       baseChildCount++;
     }
+    #endif
     return scorePosition(gs);
   } //if
 
