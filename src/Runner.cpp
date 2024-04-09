@@ -5,6 +5,10 @@
 #include <float.h>
 #include "GameState.h"
 #include "ChessEngine.h"
+#ifdef ANALYSIS
+#include "papi.h"
+#endif
+
 
 const bool DEBUG = false;
 
