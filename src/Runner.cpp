@@ -5,6 +5,7 @@
 #include <float.h>
 #include "GameState.h"
 #include "ChessEngine.h"
+#include <chrono>
 #ifdef ANALYSIS
 #include "papi.h"
 #endif
@@ -79,7 +80,6 @@ int main (int argc, char* argv[]) {
 
   #ifdef ANALYSIS
     auto start = std::chrono::steady_clock::now();
-    int depth = std::stoi(argv[1]);
     int event_set = PAPI_NULL;
     int events[1] = {PAPI_LST_INS};
     long long int counters[1];
@@ -106,8 +106,8 @@ int main (int argc, char* argv[]) {
 
   #ifdef ANALYSIS
     auto end = std::chrono::steady_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::seconds>(end - start).count();
-    std::cout << "Time taken: " << duration << " seconds" << std::endl;
+    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+    std::cout << "Time taken: " << duration << " milliseconds" << std::endl;
     PAPI_stop(event_set, counters);
     const long long total_load_stores = counters[0];
     std::string outputFileName = "output/ab_papi_depth" + std::to_string(depth) + "_T1" + ".txt";

@@ -148,7 +148,12 @@ double ChessEngine::evalState(GameState &gs, int depth) {
 } //evalState
 
 double ChessEngine::evalStateAlphaBeta(GameState& gs, int depth, double alpha, double beta) {
+  totalNodes++;
+  // end recursion if game is over (don't search past a repetition draw)
   if (depth == 0 || gs.isGameOver()) {
+    if (depth == 0) {
+      baseChildCount++;
+    }
     return scorePosition(gs);
   } //if
 
