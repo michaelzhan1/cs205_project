@@ -44,9 +44,18 @@ public:
     std::cout << "[Black \"Engine2\"]\n";
     std::cout << "\n";
 
+    std::ofstream nodeCountOutput("output/ab_nodes_depth" + std::to_string(engine_.getDepth()) + "_T1" + ".txt");
+    nodeCountOutput << "Player,nNodes,AvgChildrenPerNode,nBases" << std::endl;
+
     if (DEBUG) std::cout << state_.getBoard() << "\n";
     while (!state_.isGameOver()) {
       engine_.evalStateAlphaBeta(state_, engine_.getDepth(), -DBL_MAX, DBL_MAX);
+      
+      // output info to file
+      nodeCountOutput << state_.getCurrPlayer() << "," << engine_.totalNodes << "," << engine_.totalNodes/(engine_.totalNodes - engine_.baseChildCount) << "," << engine_.baseChildCount << std::endl;
+      // reset variables
+      engine_.totalNodes = 0;
+      engine_.baseChildCount = 0;
       if (DEBUG) std::cout << state_.getBoard() << "\n";
     } //while
 
@@ -62,6 +71,22 @@ public:
 
 
 int main (int argc, char* argv[]) {
+
+
+  #ifdef ANALYSIS
+    auto start = std::chrono::steady_clock::now();
+    int depth = std::stoi(argv[1]);
+    int event_set = PAPI_NULL;
+    int events[1] = {PAPI_LST_INS};
+    long long int counters[1];
+
+    PAPI_library_init(PAPI_VER_CURRENT);
+    PAPI_create_eventset(&event_set);
+    PAPI_add_events(event_set, events, 1);
+    PAPI_start(event_set);
+  #endif
+
+
   int depth = std::stoi(argv[1]);
 
   if (argc == 3 && argv[2] == std::string("ab")) {
@@ -73,5 +98,19 @@ int main (int argc, char* argv[]) {
     Runner runner = Runner(engine);
     runner.run();
   }
+
+
+  #ifdef ANALYSIS
+    auto end = std::chrono::steady_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::seconds>(end - start).count();
+    std::cout << "Time taken: " << duration << " seconds" << std::endl;
+    PAPI_stop(event_set, counters);
+    const long long total_load_stores = counters[0];
+    std::string outputFileName = "output/ab_papi_depth" + std::to_string(depth) + "_T1" + ".txt";
+    std::ofstream outputFile(outputFileName);
+    outputFile << "Memory Load and Stores" << std::endl;
+    outputFile << total_load_stores << std::endl;
+    outputFile.close();
+  #endif
   return 0;
 };
