@@ -1,4 +1,3 @@
-# team20_2024
-Team 20
+# High Performance Computing: Team 20
+## Alex Buzali, Sudhan Chitgopkar, Stephanie Monson, Michael Zhan
 
-sup -Alex

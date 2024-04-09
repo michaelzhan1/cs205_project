@@ -1,0 +1,11 @@
+.vscode/
+.DS_Store
+
+*.o
+*.prof
+output.txt
+output.pgn
+abOutput.txt
+testOutput.txt
+Runner
+RunnerExternal

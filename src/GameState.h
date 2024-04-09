@@ -1,0 +1,44 @@
+#ifndef GAMESTATE_H
+#define GAMESTATE_H
+
+#include <stdint.h>
+#include <vector>
+#include <string>
+#include "chess-library-master/include/chess.hpp"
+
+using namespace chess;
+
+class GameState {
+ public:
+  /* ===== CONSTRUCTORS ===== */
+  GameState();
+  GameState(const GameState &g);
+  ~GameState();
+
+  /* ===== BOARD VARIABLES ===== */
+  enum Player { WHITE, BLACK };
+
+  /* ===== BOARD STATE ===== */
+  Board& getBoard();
+  void setBoard(Board b);
+  Board getBoardCopy() const;
+  Bitboard getBitBoard() const;
+  uint64_t getBoardHash() const;
+  bool isGameOver() const;
+  Player getCurrPlayer() const;
+  
+  /* ===== TREE VARIABLES ===== */
+  std::vector<Move> children;
+
+  /* ===== INTERACTION ===== */
+  void addChild(Move m);
+  void makeMove(Move m);
+  void unmakeMove(Move m);
+  
+private:
+  /* ===== BOARD ===== */
+  Board board;
+}; //Class
+
+#endif
+
