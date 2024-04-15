@@ -90,6 +90,7 @@ double ChessEngine::scorePosition(GameState& game) {
   return eval;
 } //scorePos
 
+//ToDo: Split up into build tree and eval tree functions
 double ChessEngine::evalState(GameState &gs, int depth) {
   #ifdef ANALYSIS
   totalNodes++;
