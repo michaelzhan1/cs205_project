@@ -92,26 +92,18 @@ double ChessEngine::scorePosition(GameState& game) {
 
 void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
                                   int currDepth, int maxDepth) {
+  if (currDepth == maxDepth) return;
+  
   Movelist moves;
   movegen::legalmoves(moves, gs.getBoard());
-
-  if (currDepth == 0) {
-    for (auto move : moves) {
-      gs.addChild(MoveNode(move));
-      gs.getBoard().makeMove(move);
-      buildTree(gs, gs.children[gs.children.size() - 1],
-                currDepth + 1, maxDepth);
-      gs.getBoard().unmakeMove(move);
-    } //for
-  } else if (currDepth < maxDepth) {
-    for (auto move : moves) {
-      mn.addChild(MoveNode(move));
-      gs.getBoard().makeMove(move);
-      buildTree(gs, mn.getChildren()[mn.getChildren().size() - 1],
-                currDepth + 1, maxDepth);
-      gs.getBoard().unmakeMove(move);
-    } //for
-  } //if
+  
+  for (auto move : moves) {
+    mn.addChild(MoveNode(move));
+    gs.getBoard().makeMove(move);
+    buildTree(gs, mn.getChildren().back(),
+              currDepth + 1, maxDepth);
+    gs.getBoard().unmakeMove(move);
+  } //for
 } //buildTree
 
 void ChessEngine::playBestMove(GameState &gs, int depth) {
@@ -121,10 +113,7 @@ void ChessEngine::playBestMove(GameState &gs, int depth) {
   bestMove.setScore(!gs.getCurrPlayer() ? -1e12 : 1e12);
   
   for (MoveNode& child : gs.children) {
-    std::cout << child.getMove() << "\n";
-    //gs.makeMove(child.getMove());
     MoveNode testMove = scoreTree(gs, child);
-    //gs.unmakeMove(child.getMove());
     if (testMove.getScore() > bestMove.getScore()) {
       bestMove = testMove;
     } //if
@@ -136,7 +125,6 @@ void ChessEngine::playBestMove(GameState &gs, int depth) {
 
 MoveNode& ChessEngine::scoreTree(GameState &gs, MoveNode& mn) {
   gs.makeMove(mn.getMove());
-
   MoveNode bestMove;
   bestMove.setScore(!gs.getCurrPlayer() ? -1e12 : 1e12);
   if (mn.getChildren().size() == 0) {
