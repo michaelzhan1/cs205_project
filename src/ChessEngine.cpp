@@ -114,6 +114,59 @@ void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
   } //if
 } //buildTree
 
+/* ===== WIP =====
+MoveNode& ChessEngine::scoreTree(GameState &gs, MoveNode& mn) {
+  MoveNode bestMove;
+  bestMove.setScore(!gs.getCurrPlayer() ? -1e12 : 1e12);
+
+  if (mn.getChildren().size() == 0) {
+    mn.setScore(scorePosition(gs));
+    return mn;
+  } else {
+    for (MoveNode& child : mn.getChildren()) {
+      gs.makeMove()
+    } //for
+
+  } //if
+  
+} //scoreTree
+
+double ChessEngine::searchNodes(GameState& gs, MoveNode &mn) {
+  double bestScore = !gs.getCurrPlayer() ? -1e12 : 1e12;
+  
+  if (mn.getChildren().size() == 0) {
+    return scorePosition(gs);
+  } //if
+
+  for (MoveNode& child : mn.getChildren()) {
+    gs.makeMove(child.getMove());
+    double testScore = searchNodes(gs, child));
+    gs.unmakeMove(child.getMove());
+
+    if (testScore == 100000) {
+      testScore += depth;
+    } else if (testScore == -100000) {
+      testScore -= depth;
+    } //if
+    
+    if (gs.getCurrPlayer() == 0) {
+      if (testScore > bestScore) {
+        bestScore = testScore;
+        bestMove = child;
+      } //if
+    } //if
+    else {
+      if (testScore < bestScore) {
+        bestScore = testScore;
+        bestMove = child;
+      } //if
+    } //if
+  } //for
+
+  return bestScore;
+} //searchNodes
+*/
+
 double ChessEngine::evalState(GameState &gs, int depth) {
   #ifdef ANALYSIS
   totalNodes++;
