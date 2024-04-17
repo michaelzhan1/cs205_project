@@ -116,7 +116,7 @@ void ChessEngine::playBestMove(GameState &gs, int depth) {
   bestMove.setScore(!gs.getCurrPlayer() ? -1e12 : 1e12);
   
   for (MoveNode& child : root.getChildren()) {
-    MoveNode testMove = scoreTree(gs, child);
+    MoveNode testMove = scoreTree(gs, child, 0);
     if (testMove.getScore() > bestMove.getScore()) {
       bestMove = testMove;
     } //if
@@ -126,7 +126,7 @@ void ChessEngine::playBestMove(GameState &gs, int depth) {
   gs.getBoard().makeMove(bestMove.getMove());
 } //getBestMove
 
-MoveNode& ChessEngine::scoreTree(GameState &gs, MoveNode& mn) {
+MoveNode& ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
   gs.makeMove(mn.getMove());
   MoveNode bestMove;
   bestMove.setScore(!gs.getCurrPlayer() ? -1e12 : 1e12);
@@ -138,16 +138,14 @@ MoveNode& ChessEngine::scoreTree(GameState &gs, MoveNode& mn) {
     for (MoveNode& child : mn.getChildren()) {
       //Get score from child
       std::cout << "TRYING: " << child.getMove() << "\n";
-      MoveNode testMove = scoreTree(gs, child);
+      MoveNode testMove = scoreTree(gs, child, depth + 1);
   
       //Adjust score for checkmates
-      /*----------- FIX BELOW! ----------------------
       if (testMove.getScore() == 100000) {
-        testMove.setScore(testMove.getScore() + depth);
-      } else if (testMove.getScore() == -100000) {
         testMove.setScore(testMove.getScore() - depth);
+      } else if (testMove.getScore() == -100000) {
+        testMove.setScore(testMove.getScore() + depth);
       } //if
-      -----------------------------------------------*/
       
       //And update bestMove, if applicable
       if (gs.getCurrPlayer() == 0) {
