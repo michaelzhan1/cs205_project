@@ -11,18 +11,18 @@ class MoveNode {
   /* ===== CONSTRUCTORS ===== */
   
  MoveNode(Move m) : m_(m) {}
- MoveNode(Move m, std::vector<Move> c) : m_(m), children_(c) {}
+ MoveNode(Move m, std::vector<MoveNode> c) : m_(m), children_(c) {}
   ~MoveNode(){}
 
   /* ===== GETTERS/SETTERS ===== */
   Move& getMove() {return m_;}
-  std::vector<Move>& getChildren() {return children_;}
+  std::vector<MoveNode>& getChildren() {return children_;}
 
   void setMove(Move m) {m_ = m;}
-  void addChild(Move m) {children_.push_back(m);}
+  void addChild(MoveNode m) {children_.push_back(m);}
  private:
   Move m_;
-  std::vector<Move> children_;
+  std::vector<MoveNode> children_;
 }; 
 
 #endif
