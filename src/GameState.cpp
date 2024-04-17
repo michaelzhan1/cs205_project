@@ -45,7 +45,7 @@ GameState::Player GameState::getCurrPlayer() const {
 } //getCurrPlayer
 
 /* ===== INTERACTION ===== */
-void GameState::addChild(Move m) {
+void GameState::addChild(MoveNode m) {
   children.push_back(m);
 } //move
 

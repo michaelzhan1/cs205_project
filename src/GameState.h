@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <vector>
 #include <string>
+#include "MoveNode.h"
 #include "chess-library-master/include/chess.hpp"
 
 using namespace chess;
@@ -28,10 +29,10 @@ class GameState {
   Player getCurrPlayer() const;
   
   /* ===== TREE VARIABLES ===== */
-  std::vector<Move> children;
+  std::vector<MoveNode> children;
 
   /* ===== INTERACTION ===== */
-  void addChild(Move m);
+  void addChild(MoveNode m);
   void makeMove(Move m);
   void unmakeMove(Move m);
   
