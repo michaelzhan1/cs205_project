@@ -107,12 +107,15 @@ void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
 } //buildTree
 
 void ChessEngine::playBestMove(GameState &gs, int depth) {
-  MoveNode mn;
-  buildTree(gs, mn, 0, depth);
+  //Build the move tree
+  MoveNode root;
+  buildTree(gs, root, 0, depth);
+
+  //Init bestMove
   MoveNode bestMove;
   bestMove.setScore(!gs.getCurrPlayer() ? -1e12 : 1e12);
   
-  for (MoveNode& child : gs.children) {
+  for (MoveNode& child : root.children) {
     MoveNode testMove = scoreTree(gs, child);
     if (testMove.getScore() > bestMove.getScore()) {
       bestMove = testMove;
