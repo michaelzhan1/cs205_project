@@ -90,7 +90,31 @@ double ChessEngine::scorePosition(GameState& game) {
   return eval;
 } //scorePos
 
-//ToDo: Split up into build tree and eval tree functions
+/* ====================== WIP ==============================
+GameState& ChessEngine::buildTree(GameState& gs, MoveNode& mn,
+                                  int currDepth, int maxDepth) {
+  Movelist moves;
+  movegen::legalmoves(moves, gs.getBoard());
+
+  if (currDepth == 0) {
+    for (auto move : moves) {
+      gs.addChild(MoveNode(move));
+      gs.getBoard().makeMove(child);
+      buildTree(gs, gs.children[gs.children.size() - 1],
+                currDepth + 1, maxDepth);
+      gs.getBoard().unmakeMove(child);
+    } //for
+  } else if (currDepth < maxDepth) {
+    for (auto move : moves) {
+      mn.addChild(MoveNode(move));
+      gs.getBoard().makeMove(child);
+      buildTree(gs, mn.getChildren()[mn.getChildren().size() - 1],
+                currDepth + 1, maxDepth);
+    } //for
+  } //if
+} //buildTree
+*/
+
 double ChessEngine::evalState(GameState &gs, int depth) {
   #ifdef ANALYSIS
   totalNodes++;
