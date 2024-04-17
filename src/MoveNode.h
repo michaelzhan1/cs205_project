@@ -9,11 +9,11 @@ using namespace chess;
 class MoveNode {
  public:
   /* ===== CONSTRUCTORS ===== */
-  
- MoveNode(Move m) : m_(m) {}
- MoveNode(Move m, std::vector<MoveNode> c) : m_(m), children_(c) {}
+  MoveNode() {};
+  MoveNode(Move m) : m_(m) {}
+  MoveNode(Move m, std::vector<MoveNode> c) : m_(m), children_(c) {}
   ~MoveNode(){}
-
+  
   /* ===== GETTERS/SETTERS ===== */
   Move& getMove() {return m_;}
   std::vector<MoveNode>& getChildren() {return children_;}
