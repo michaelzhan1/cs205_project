@@ -114,7 +114,7 @@ public:
   void compChildren(GameState& game); // set children attribute in GameState instance
   double scorePosition(GameState& game); // score the position of the game
   void buildTree(GameState& gs, MoveNode& mn, int currDepth, int maxDepth);
-  MoveNode& scoreTree(GameState& gs, MoveNode &mn, int depth);
+  double scoreTree(GameState& gs, MoveNode &mn, int depth);
   void playBestMove(GameState& gs, int depth);
   double evalState(GameState &gs, int currDepth); // run the actual minimax algorithm
   double evalStateAlphaBeta(GameState &gs, int currDepth, double alpha, double beta); // alpha-beta pruning evaluation of game tree
