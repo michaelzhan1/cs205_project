@@ -32,7 +32,6 @@ public:
     if (DEBUG) std::cout << state_.getBoard() << "\n";
     while (!state_.isGameOver()) {
       engine_.playBestMove(state_, engine_.getDepth(), false);
-      //engine_.evalState(state_,engine_.getDepth());
       if (DEBUG) std::cout << state_.getBoard() << "\n";      
     } //while
 
@@ -44,41 +43,6 @@ public:
       std::cout << "1-0\n";
     } //if
   } //run
-
-  void runAlphaBeta() {
-    std::cout << "[White \"Engine1\"]\n";
-    std::cout << "[Black \"Engine2\"]\n";
-    std::cout << "\n";
-    
-    #ifdef ANALYSIS
-    std::ofstream nodeCountOutput("output/ab_nodes_depth" + std::to_string(engine_.getDepth()) + "_T1" + ".txt");
-    nodeCountOutput << "Player,nNodes,AvgChildrenPerNode,nBases" << std::endl;
-    #endif
-
-    if (DEBUG) std::cout << state_.getBoard() << "\n";
-    while (!state_.isGameOver()) {
-      // engine_.evalStateAlphaBeta(state_, engine_.getDepth(), -DBL_MAX, DBL_MAX);
-      engine_.playBestMove(state_, engine_.getDepth(), true);
-      
-      #ifdef ANALYSIS
-      // output info to file
-      nodeCountOutput << state_.getCurrPlayer() << "," << engine_.totalNodes << "," << engine_.totalNodes/(engine_.totalNodes - engine_.baseChildCount) << "," << engine_.baseChildCount << std::endl;
-      // reset variables
-      engine_.totalNodes = 0;
-      engine_.baseChildCount = 0;
-      #endif 
-
-      if (DEBUG) std::cout << state_.getBoard() << "\n";
-    } //while
-
-    if (state_.getBoard().isGameOver().second == GameResult::DRAW) {
-      std::cout << "1/2-1/2\n";
-    } else if (state_.getBoard().isGameOver().second == GameResult::LOSE && state_.getCurrPlayer() == GameState::Player::WHITE) {
-      std::cout << "0-1\n";
-    } else {
-      std::cout << "1-0\n";
-    } //if
-  } //runAlphaBeta
 };
 
 
@@ -100,15 +64,9 @@ int main (int argc, char* argv[]) {
 
   int depth = std::stoi(argv[1]);
 
-  if (argc == 3 && argv[2] == std::string("ab")) {
-    ChessEngine engine = ChessEngine(depth);
-    Runner runner = Runner(engine);
-    runner.runAlphaBeta();
-  } else {
-    ChessEngine engine = ChessEngine(depth);
-    Runner runner = Runner(engine);
-    runner.run();
-  }
+  ChessEngine engine = ChessEngine(depth);
+  Runner runner = Runner(engine);
+  runner.run();
 
 
   #ifdef ANALYSIS
