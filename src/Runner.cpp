@@ -31,7 +31,7 @@ public:
 
     if (DEBUG) std::cout << state_.getBoard() << "\n";
     while (!state_.isGameOver()) {
-      engine_.playBestMove(state_, engine_.getDepth());
+      engine_.playBestMove(state_, engine_.getDepth(), false);
       //engine_.evalState(state_,engine_.getDepth());
       if (DEBUG) std::cout << state_.getBoard() << "\n";      
     } //while
@@ -57,7 +57,8 @@ public:
 
     if (DEBUG) std::cout << state_.getBoard() << "\n";
     while (!state_.isGameOver()) {
-      engine_.evalStateAlphaBeta(state_, engine_.getDepth(), -DBL_MAX, DBL_MAX);
+      // engine_.evalStateAlphaBeta(state_, engine_.getDepth(), -DBL_MAX, DBL_MAX);
+      engine_.playBestMove(state_, engine_.getDepth(), true);
       
       #ifdef ANALYSIS
       // output info to file

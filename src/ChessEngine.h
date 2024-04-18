@@ -115,7 +115,8 @@ public:
   double scorePosition(GameState& game); // score the position of the game
   void buildTree(GameState& gs, MoveNode& mn, int currDepth, int maxDepth);
   double scoreTree(GameState& gs, MoveNode &mn, int depth);
-  void playBestMove(GameState& gs, int depth);
+  double scoreTreeAlphaBeta(GameState& gs, MoveNode &mn, int depth, double alpha, double beta);
+  void playBestMove(GameState& gs, int depth, bool useAlphaBeta);
   double evalState(GameState &gs, int currDepth); // run the actual minimax algorithm
   double evalStateAlphaBeta(GameState &gs, int currDepth, double alpha, double beta); // alpha-beta pruning evaluation of game tree
 };

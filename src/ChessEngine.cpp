@@ -97,7 +97,7 @@ void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
   } //for
 } //buildTree
 
-void ChessEngine::playBestMove(GameState &gs, int depth) {
+void ChessEngine::playBestMove(GameState &gs, int depth, bool useAlphaBeta) {
   //Build the move tree
   MoveNode root;
   buildTree(gs, root, 0, depth);
@@ -109,7 +109,7 @@ void ChessEngine::playBestMove(GameState &gs, int depth) {
   
   for (MoveNode& child : root.getChildren()) {
     gs.getBoard().makeMove(child.getMove());
-    testScore = scoreTree(gs, child, 0);
+    testScore = useAlphaBeta ? scoreTreeAlphaBeta(gs, child, 0, -DBL_MAX, DBL_MAX) : scoreTree(gs, child, 0);
     gs.unmakeMove(child.getMove());
     if (!gs.getCurrPlayer() && testScore > bestScore) {
       bestScore = testScore;
@@ -159,6 +159,54 @@ double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
 
   return bestScore;
 } //scoreTree
+
+double ChessEngine::scoreTreeAlphaBeta(GameState &gs, MoveNode& mn, int depth, double alpha, double beta) {
+  MoveNode bestMove;
+  double bestScore = !gs.getCurrPlayer() ? -1e12 : 1e12;
+  double testScore;
+
+  // Base case
+  if (mn.getChildren().size() == 0) {
+    bestScore = scorePosition(gs);
+    return bestScore;
+  } else {
+    for (MoveNode& child : mn.getChildren()) {
+      gs.getBoard().makeMove(child.getMove());
+      testScore = scoreTreeAlphaBeta(gs, child, depth + 1, alpha, beta);
+      gs.unmakeMove(child.getMove());
+
+      // Adjust score for checkmates
+      if (testScore == 100000) {
+        testScore -= depth;
+      } else if (testScore == -100000) {
+        testScore += depth;
+      } //if
+
+      // update best move
+      if (gs.getCurrPlayer() == 0) {
+        if (testScore > bestScore) {
+          bestScore = testScore;
+          bestMove = child;
+        } //if
+        alpha = std::max(alpha, bestScore);
+      } //if
+      else {
+        if (testScore < bestScore) {
+          bestScore = testScore;
+          bestMove = child;
+        } //if
+        beta = std::min(beta, bestScore);
+      } //if
+
+      // pruning condition
+      if (beta <= alpha || alpha == 100000 || beta == -100000) {
+        break;
+      } //if
+    } //for
+  } //if
+
+  return bestScore;
+} //scoreTreeAlphaBeta
 
 
 double ChessEngine::evalState(GameState &gs, int depth) {
