@@ -84,17 +84,16 @@ double ChessEngine::scorePosition(GameState& game) {
 void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
                                   int currDepth, int maxDepth) {
   if (currDepth == maxDepth) return;
-  std::cout << currDepth << " " << maxDepth << std::endl;
   
   Movelist moves;
   movegen::legalmoves(moves, gs.getBoard());
   
   for (auto move : moves) {
-    mn.addChild(MoveNode(move));
+    MoveNode child (move);
     gs.getBoard().makeMove(move);
-    buildTree(gs, mn.getChildren().back(),
-              currDepth + 1, maxDepth);
+    buildTree(gs, child, currDepth + 1, maxDepth);
     gs.getBoard().unmakeMove(move);
+    mn.addChild(child);
   } //for
 } //buildTree
 
@@ -112,21 +111,23 @@ void ChessEngine::playBestMove(GameState &gs, int depth) {
     gs.getBoard().makeMove(child.getMove());
     testScore = scoreTree(gs, child, 0);
     gs.unmakeMove(child.getMove());
-    if (testScore > bestScore) {
+    if (!gs.getCurrPlayer() && testScore > bestScore) {
+      bestScore = testScore;
       bestMove = child;
-    } //if
+    } else if (gs.getCurrPlayer() && testScore < bestScore) {
+      bestScore = testScore;
+        bestMove = child;
+    } //if  
   } //for
 
   std::cout << uci::moveToSan(gs.getBoard(), bestMove.getMove()) << "\n";
-  gs.getBoard().makeMove(bestMove.getMove());
-} //getBestMove
+  gs.makeMove(bestMove.getMove());
+} //playBestMove
 
 double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
   MoveNode bestMove;
   double bestScore = !gs.getCurrPlayer() ? -1e12 : 1e12;
   double testScore;
-
-  std::cout << gs.getBoard() << std::endl;
 
   // Base case
   if (mn.getChildren().size() == 0) {
@@ -135,8 +136,6 @@ double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
   } else {
     for (MoveNode& child : mn.getChildren()) {
       gs.getBoard().makeMove(child.getMove());
-      // Get child's score
-      // std::cout << "TRYING: " << child.getMove() << "\n";
       testScore = scoreTree(gs, child, depth + 1);
       gs.unmakeMove(child.getMove());
 
