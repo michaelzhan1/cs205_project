@@ -4,10 +4,8 @@ class ChessEngine
 {
 private:
   int player_;
-  int depth_;
-  GameState state_;
-  // other metaparams?
-    //piece values
+  int maxDepth_;
+  //piece values
   const int MIN_EVAL = -100000, MAX_EVAL = 100000;
 
   const int
@@ -99,25 +97,20 @@ public:
   #endif
 
   // Constructor
-  ChessEngine(int depth);
+  ChessEngine(int maxDepth);
 
   // Destructor
   ~ChessEngine();
 
   // Getters and Setters
   int getDepth();
-  void setDepth(int depth);
-  GameState& getState();
-  void setState(GameState state);
+  void setDepth(int maxDepth);
 
   // Methods
-  void compChildren(GameState& game); // set children attribute in GameState instance
   double scorePosition(GameState& game); // score the position of the game
-  void buildTree(GameState& gs, MoveNode& mn, int currDepth, int maxDepth);
+  void buildTree(GameState& gs, MoveNode& mn, int currDepth);
   double scoreTree(GameState& gs, MoveNode &mn, int depth);
   double scoreTreeAlphaBeta(GameState& gs, MoveNode &mn, int depth, double alpha, double beta);
-  void playBestMove(GameState& gs, int depth, bool useAlphaBeta);
-  double evalState(GameState &gs, int currDepth); // run the actual minimax algorithm
-  double evalStateAlphaBeta(GameState &gs, int currDepth, double alpha, double beta); // alpha-beta pruning evaluation of game tree
+  void playBestMove(GameState& gs, bool useAlphaBeta);
 };
 

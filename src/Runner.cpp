@@ -31,7 +31,7 @@ public:
 
     if (DEBUG) std::cout << state_.getBoard() << "\n";
     while (!state_.isGameOver()) {
-      engine_.playBestMove(state_, engine_.getDepth(), false);
+      engine_.playBestMove(state_, false);
       if (DEBUG) std::cout << state_.getBoard() << "\n";      
     } //while
 
