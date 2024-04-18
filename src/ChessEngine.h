@@ -1,10 +1,13 @@
 #include "GameState.h"
+#include <mpi.h>
 
 class ChessEngine
 {
 private:
   int player_;
-  int depth_;
+  int maxDepth_;
+  int rank_;
+  int size_;
   GameState state_;
   // other metaparams?
     //piece values
@@ -99,7 +102,7 @@ public:
   #endif
 
   // Constructor
-  ChessEngine(int depth);
+  ChessEngine(int depth, int rank, int size);
 
   // Destructor
   ~ChessEngine();
@@ -111,12 +114,12 @@ public:
   void setState(GameState state);
 
   // Methods
-  void compChildren(GameState& game); // set children attribute in GameState instance
   double scorePosition(GameState& game); // score the position of the game
-  void buildTree(GameState& gs, MoveNode& mn, int currDepth, int maxDepth);
-  MoveNode& scoreTree(GameState& gs, MoveNode &mn, int depth);
-  void playBestMove(GameState& gs, int depth);
-  double evalState(GameState &gs, int currDepth); // run the actual minimax algorithm
-  double evalStateAlphaBeta(GameState &gs, int currDepth, double alpha, double beta); // alpha-beta pruning evaluation of game tree
+  void buildTree(GameState& gs, MoveNode& mn, int currDepth);
+  double scoreTree(GameState& gs, MoveNode &mn, int depth);
+  double scoreTreeAlphaBeta(GameState& gs, MoveNode &mn, int depth, double alpha, double beta);
+  void playBestMove(GameState &gs, bool useAlphaBeta);
+  std::pair<int,int> getProcessIndices(int numChildren);
+  int* packMove(Move move);
+  Move unpackMove(const int buf[]);
 };
-
