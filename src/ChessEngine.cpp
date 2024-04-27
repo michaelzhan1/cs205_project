@@ -4,7 +4,7 @@
 #include <float.h>
 #include <omp.h>
 
-ChessEngine::ChessEngine(int depth) {
+ChessEngine::ChessEngine(int depth, int rank, int size) {
   maxDepth_ = depth;
   for (int i = 0; i < 64; i++) {
     PAWN_B_PST[i] = PAWN_W_PST[63-i];
@@ -14,6 +14,8 @@ ChessEngine::ChessEngine(int depth) {
     QUEEN_B_PST[i] = QUEEN_W_PST[63-i];
     KING_B_PST[i] = KING_W_PST[63-i];
   } //for
+  rank_ = rank;
+  size_ = size;
 } //Constructor
 
 ChessEngine::~ChessEngine() {
@@ -87,17 +89,25 @@ void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
   Movelist moves;
   int count = 0;
   movegen::legalmoves(moves, gs.getBoard());
-  {
-      for (auto move : moves) {
-          MoveNode child (move);
-          gs.getBoard().makeMove(move);
-          buildTree(gs, child, currDepth + 1);
-          gs.getBoard().unmakeMove(move); 
-          mn.addChild(child);
-          
-          count += 1;
-        }
-    }
+
+  int start = 0;
+  int end = moves.size() - 1;
+
+  // Calculate start and end indices
+  if (currDepth == 0) {
+    std::pair<int,int> indices = getProcessIndices(moves.size());
+    start = indices.first;
+    end = indices.second;
+  }
+  
+  // Build subtrees on specified indices
+  for (int i = start; i <= end; i++) {
+    MoveNode child (moves[i]);
+    gs.getBoard().makeMove(moves[i]);
+    buildTree(gs, child, currDepth + 1);
+    gs.getBoard().unmakeMove(moves[i]);
+    mn.addChild(child);
+  } //for
 } //buildTree
 
 void ChessEngine::playBestMove(GameState &gs, bool useAlphaBeta) {
@@ -105,26 +115,66 @@ void ChessEngine::playBestMove(GameState &gs, bool useAlphaBeta) {
   MoveNode root;
   buildTree(gs, root, 0);
   //Init bestMove
-  MoveNode bestMove;
-  double bestScore = !gs.getCurrPlayer() ? -1e12 : 1e12;
-  double testScore;
+  MoveNode localBestMove;
+  double localBestScore = !gs.getCurrPlayer() ? -1e6 : 1e6;
+  double localTestScore;
   
+  // Get local best move
   for (MoveNode& child : root.getChildren()) {
     gs.getBoard().makeMove(child.getMove());
-    testScore = useAlphaBeta ? scoreTreeAlphaBeta(gs, child, 0, -DBL_MAX, DBL_MAX) : scoreTree(gs, child, 0);
+    localTestScore = useAlphaBeta ? scoreTreeAlphaBeta(gs, child, 0, -DBL_MAX, DBL_MAX) : scoreTree(gs, child, 0);
     gs.unmakeMove(child.getMove());
-    if (!gs.getCurrPlayer() && testScore > bestScore) {
-      bestScore = testScore;
-      bestMove = child;
-    } else if (gs.getCurrPlayer() && testScore < bestScore) {
-      bestScore = testScore;
-        bestMove = child;
+    if (!gs.getCurrPlayer() && localTestScore > localBestScore) {
+      localBestScore = localTestScore;
+      localBestMove = child;
+    } else if (gs.getCurrPlayer() && localTestScore < localBestScore) {
+      localBestScore = localTestScore;
+      localBestMove = child;
     } //if  
   } //for
 
-  std::cout << "PLAYING MOVE: " << uci::moveToSan(gs.getBoard(), bestMove.getMove()) << "\n";
-  gs.makeMove(bestMove.getMove());
-} //playBestMove
+
+  // Gather all local best moves in rank 0
+  int* sendMoveBuf = packMove(localBestMove.getMove());;
+  int* recvMoveBuf = new int[4*size_];
+
+  int sendScoreBuf = localBestScore;
+  int* recvScoreBuf = new int[size_];
+
+  int globalBestMoveBuf[4];
+  
+  MPI_Barrier(MPI_COMM_WORLD);
+  MPI_Gather(sendMoveBuf,4,MPI_INT,recvMoveBuf,4,MPI_INT,0,MPI_COMM_WORLD);
+  MPI_Gather(&sendScoreBuf,1,MPI_INT,recvScoreBuf,1,MPI_INT,0,MPI_COMM_WORLD);
+ 
+  //Get global best move
+  if (rank_ == 0) {
+    int bestRank = 0;
+    double globalBestScore = !gs.getCurrPlayer() ? -1e6 : 1e6;
+    for (int i = 0; i < size_; i++) {
+      if (!gs.getCurrPlayer() && recvScoreBuf[i] > globalBestScore) {
+          bestRank = i;
+          globalBestScore = recvScoreBuf[i];
+      }
+      else if (gs.getCurrPlayer() && recvScoreBuf[i] < globalBestScore) {
+        bestRank = i;
+        globalBestScore = recvScoreBuf[i];
+      }
+    } //for
+
+    // Pack global best move to be broadcast
+    for (int i = 0; i < 4; i++) {globalBestMoveBuf[i] = recvMoveBuf[bestRank*4+i];}
+  }
+  
+  // Broadcast global best move
+  MPI_Bcast(globalBestMoveBuf,4,MPI_INT,0,MPI_COMM_WORLD);
+  
+  // Make global best move
+  Move globalBestMove = unpackMove(globalBestMoveBuf);
+  if (rank_ == 0){std::cout << uci::moveToSan(gs.getBoard(), globalBestMove) << "\n";}
+  gs.getBoard().makeMove(globalBestMove);
+} //getBestMove
+
 
 double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
   MoveNode bestMove;
@@ -286,3 +336,70 @@ double ChessEngine::scoreTreeAlphaBeta(GameState &gs, MoveNode& mn, int depth, d
   return bestScore;
 } //scoreTreeAlphaBeta
 
+std::pair<int,int> ChessEngine::getProcessIndices(int numChildren) {
+
+    int start, end;
+    int quot = numChildren/size_;
+    
+    // Number of children is greater than procesors
+    if (quot > 0) {
+      
+      start = rank_ * quot;
+      end = start + quot - 1; 
+
+      const int rem = numChildren % size_;
+      if (rank_ < rem) {
+          start += rank_;
+          end += rank_ + 1;
+      }
+      else {
+          start += rem;
+          end += rem; 
+      }
+    }
+
+    // Number of children is smaller than number of processors
+    else {
+      if (rank_ < numChildren) {
+        start = rank_;
+        end = rank_;
+      }
+      else {
+        start = 0;
+        end = -1;
+      }
+    }
+
+  return std::pair<int, int> {start,end};
+}
+
+int* ChessEngine::packMove(Move move) {
+  int* buf = new int[4];
+  buf[0] = move.typeOf();
+  buf[1] = move.from().index();
+  buf[2] = move.to().index();
+  buf[3] = move.promotionType();
+  return buf;
+}
+
+Move ChessEngine::unpackMove(const int buf[]) {
+
+    switch (buf[0]) {
+        case Move::NULL_MOVE:
+            return Move().make<Move::NULL_MOVE>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
+            break;
+        case Move::NORMAL:
+            return Move().make<Move::NORMAL>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
+            break;
+        case Move::PROMOTION:
+            return Move().make<Move::PROMOTION>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
+            break;
+        case Move::ENPASSANT:
+            return Move().make<Move::ENPASSANT>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
+            break;
+        case Move::CASTLING:
+            return Move().make<Move::CASTLING>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
+            break;
+    }
+    return Move();      
+} 

@@ -1,10 +1,15 @@
 #include "GameState.h"
+#include <mpi.h>
 
 class ChessEngine
 {
 private:
   int player_;
   int maxDepth_;
+  int rank_;
+  int size_;
+  GameState state_;
+  
   //piece values
   const int MIN_EVAL = -100000, MAX_EVAL = 100000;
 
@@ -97,7 +102,7 @@ public:
   #endif
 
   // Constructor
-  ChessEngine(int maxDepth);
+  ChessEngine(int depth, int rank, int size);
 
   // Destructor
   ~ChessEngine();
@@ -111,6 +116,9 @@ public:
   void buildTree(GameState& gs, MoveNode& mn, int currDepth);
   double scoreTree(GameState& gs, MoveNode &mn, int depth);
   double scoreTreeAlphaBeta(GameState& gs, MoveNode &mn, int depth, double alpha, double beta);
-  void playBestMove(GameState& gs, bool useAlphaBeta);
+  void playBestMove(GameState &gs, bool useAlphaBeta);
+  std::pair<int,int> getProcessIndices(int numChildren);
+  int* packMove(Move move);
+  Move unpackMove(const int buf[]);
 };
 
