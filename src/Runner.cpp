@@ -48,9 +48,9 @@ public:
 
 int main (int argc, char* argv[]) {
 
-
+  auto start = std::chrono::steady_clock::now();
   #ifdef ANALYSIS
-    auto start = std::chrono::steady_clock::now();
+ 
     int event_set = PAPI_NULL;
     int events[1] = {PAPI_LST_INS};
     long long int counters[1];
@@ -67,12 +67,12 @@ int main (int argc, char* argv[]) {
   ChessEngine engine = ChessEngine(depth);
   Runner runner = Runner(engine);
   runner.run();
-
+  auto end = std::chrono::steady_clock::now();
+  auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+  std::cout << "Time taken: " << duration << " milliseconds" << std::endl;
 
   #ifdef ANALYSIS
-    auto end = std::chrono::steady_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
-    std::cout << "Time taken: " << duration << " milliseconds" << std::endl;
+
     PAPI_stop(event_set, counters);
     const long long total_load_stores = counters[0];
     std::string outputFileName = "output/ab_papi_depth" + std::to_string(depth) + "_T1" + ".txt";
