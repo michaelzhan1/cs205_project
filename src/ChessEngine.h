@@ -9,8 +9,8 @@ private:
   int rank_;
   int size_;
   GameState state_;
-  // other metaparams?
-    //piece values
+  
+  //piece values
   const int MIN_EVAL = -100000, MAX_EVAL = 100000;
 
   const int
@@ -109,9 +109,7 @@ public:
 
   // Getters and Setters
   int getDepth();
-  void setDepth(int depth);
-  GameState& getState();
-  void setState(GameState state);
+  void setDepth(int maxDepth);
 
   // Methods
   double scorePosition(GameState& game); // score the position of the game
@@ -123,3 +121,4 @@ public:
   int* packMove(Move move);
   Move unpackMove(const int buf[]);
 };
+

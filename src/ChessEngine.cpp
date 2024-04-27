@@ -35,8 +35,6 @@ double ChessEngine::scorePosition(GameState& game) {
   else if (res.second == GameResult::LOSE) return game.getCurrPlayer() == GameState::Player::WHITE ? MIN_EVAL : MAX_EVAL;
   
   int eval = 0;
-  
-  //std::vector<std::vector<char>> barr = game.getBoardArray();
 
   for (int i = 0; i < 8; i++) {
     for (int j = 0; j < 8; j++) {
@@ -110,7 +108,6 @@ void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
 } //buildTree
 
 void ChessEngine::playBestMove(GameState &gs, bool useAlphaBeta) {
-
   //Build the move tree
   MoveNode root;
   buildTree(gs, root, 0);
@@ -174,6 +171,7 @@ void ChessEngine::playBestMove(GameState &gs, bool useAlphaBeta) {
   if (rank_ == 0){std::cout << uci::moveToSan(gs.getBoard(), globalBestMove) << "\n";}
   gs.getBoard().makeMove(globalBestMove);
 } //getBestMove
+
 
 double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
   MoveNode bestMove;
@@ -326,6 +324,3 @@ Move ChessEngine::unpackMove(const int buf[]) {
     }
     return Move();      
 } 
-
-
-
