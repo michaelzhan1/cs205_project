@@ -24,14 +24,14 @@ public:
   ~Runner() {
   } //Destructor
     
-  void run() {
+  void run(bool ab) {
     std::cout << "[White \"Engine1\"]\n";
     std::cout << "[Black \"Engine2\"]\n";
     std::cout << "\n";
 
     if (DEBUG) std::cout << state_.getBoard() << "\n";
     while (!state_.isGameOver()) {
-      engine_.playBestMove(state_, false);
+      engine_.playBestMove(state_, ab);
       if (DEBUG) std::cout << state_.getBoard() << "\n";      
     } //while
 
@@ -63,17 +63,20 @@ int main (int argc, char* argv[]) {
 
 
   int depth = std::stoi(argv[1]);
+  bool ab = false;
+  if (std::string(argv[2]) == "ab") {
+    ab = true;
+  }
 
   ChessEngine engine = ChessEngine(depth);
   Runner runner = Runner(engine);
-  runner.run();
+  runner.run(ab);
   auto end = std::chrono::steady_clock::now();
   auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
   std::cout << "Time taken: " << duration << " milliseconds" << std::endl;
 
   #ifdef ANALYSIS
 
-    PAPI_stop(event_set, counters);
     const long long total_load_stores = counters[0];
     std::string outputFileName = "output/ab_papi_depth" + std::to_string(depth) + "_T1" + ".txt";
     std::ofstream outputFile(outputFileName);
