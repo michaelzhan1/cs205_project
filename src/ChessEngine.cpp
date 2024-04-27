@@ -150,7 +150,7 @@ void ChessEngine::playBestMove(GameState &gs, bool useAlphaBeta) {
     } //if  
   } //for
 
-  // std::cout << "PLAYING MOVE: " << uci::moveToSan(gs.getBoard(), bestMove.getMove()) << "\n";
+  std::cout << "PLAYING MOVE: " << uci::moveToSan(gs.getBoard(), bestMove.getMove()) << "\n";
   gs.makeMove(bestMove.getMove());
 } //playBestMove
 
