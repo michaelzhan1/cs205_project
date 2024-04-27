@@ -164,46 +164,38 @@ double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
   // Base case
   if (mn.getChildren().size() == 0 || gs.isGameOver()) {
     // std::cout << "Score Position Depth: " << depth << std::endl;
-    std::cout << "Score Position running in thread " << omp_get_thread_num() << std::endl;
+    // std::cout << "Score Position running in thread " << omp_get_thread_num() << std::endl;
     bestScore = scorePosition(gs);
     return bestScore;
   } else {
       if (depth == maxDepth_-2) {
         // std::cout << "Parallelized Depth: " << depth << std::endl;
         // PARALLELING FOR TASKS
-        #pragma omp parallel 
-        {
-          #pragma omp single 
-          {
-            for (MoveNode& child : mn.getChildren()) {
-                // std::cout << "Beginning of move loop running in thread: " << omp_get_thread_num() << std::endl;
-                
-                gs.getBoard().makeMove(child.getMove());
-                #pragma omp task firstprivate(gs, child, depth)
-                {
-                testScore = scoreTree(gs, child, depth + 1);
-                }
-                gs.unmakeMove(child.getMove());
-                
-                // std::cout << "Post task running in thread: " << omp_get_thread_num() << std::endl;
-                // Adjust score for checkmates
-                if (testScore == 100000) {
-                  testScore -= depth;
-                } else if (testScore == -100000) {
-                  testScore += depth;
-                } //if
+        #pragma omp parallel for firstprivate(gs) schedule(static)
+        for (MoveNode& child : mn.getChildren()) {
+            // std::cout << "Beginning of move loop running in thread: " << omp_get_thread_num() << std::endl;
+            
+            gs.getBoard().makeMove(child.getMove());
+            testScore = scoreTree(gs, child, depth + 1);
+            gs.unmakeMove(child.getMove());
+            
+            // std::cout << "Post task running in thread: " << omp_get_thread_num() << std::endl;
+            // Adjust score for checkmates
+            if (testScore == 100000) {
+              testScore -= depth;
+            } else if (testScore == -100000) {
+              testScore += depth;
+            } //if
 
-                // Update bestMove
-                if (!gs.getCurrPlayer() && testScore > bestScore) {
-                  bestScore = testScore;
-                  bestMove = child;
-                } else if (gs.getCurrPlayer() && testScore < bestScore) {
-                  bestScore = testScore;
-                  bestMove = child;
-                } //if  
-              } //for
-          }
-        }
+            // Update bestMove
+            if (!gs.getCurrPlayer() && testScore > bestScore) {
+              bestScore = testScore;
+              bestMove = child;
+            } else if (gs.getCurrPlayer() && testScore < bestScore) {
+              bestScore = testScore;
+              bestMove = child;
+            } //if  
+          } //for
       }
       else {
         // SERIAL TREE SEARCH
