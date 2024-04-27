@@ -192,7 +192,7 @@ double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
   return bestScore;
 } //scoreTree
 
-ddouble ChessEngine::scoreTreeAlphaBeta(GameState &gs, MoveNode& mn, int depth, double alpha, double beta) {
+double ChessEngine::scoreTreeAlphaBeta(GameState &gs, MoveNode& mn, int depth, double alpha, double beta) {
   MoveNode bestMove;
   double bestScore = !gs.getCurrPlayer() ? -1e12 : 1e12;
   double testScore;
