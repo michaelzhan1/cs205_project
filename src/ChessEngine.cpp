@@ -165,21 +165,16 @@ double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
   if (mn.getChildren().size() == 0 || gs.isGameOver()) {
     // std::cout << "Score Position Depth: " << depth << std::endl;
     // std::cout << "Score Position running in thread " << omp_get_thread_num() << std::endl;
-    bestScore = scorePosition(gs);
-    return bestScore;
+    testScore = scorePosition(gs);
+    return testScore;
   } else {
       if (depth == maxDepth_-2) {
-        // std::cout << "Parallelized Depth: " << depth << std::endl;
         // PARALLELING FOR TASKS
-        #pragma omp parallel for firstprivate(gs) private(testScore) shared(bestScore) schedule(static)
+        #pragma omp parallel for firstprivate(gs) private(testScore) shared(bestScore, bestMove) schedule(static)
         for (MoveNode& child : mn.getChildren()) {
-            // std::cout << "Beginning of move loop running in thread: " << omp_get_thread_num() << std::endl;
-            
             gs.getBoard().makeMove(child.getMove());
             testScore = scoreTree(gs, child, depth + 1);
             gs.unmakeMove(child.getMove());
-            
-            // std::cout << "Post task running in thread: " << omp_get_thread_num() << std::endl;
             // Adjust score for checkmates
             if (testScore == 100000) {
               testScore -= depth;
@@ -188,16 +183,17 @@ double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
             } //if
 
             // Update bestMove
+            #pragma omp critical 
+            {
             if (!gs.getCurrPlayer() && testScore > bestScore) {
-              #pragma omp critical 
               bestScore = testScore;
               bestMove = child;
             } else if (gs.getCurrPlayer() && testScore < bestScore) {
-              #pragma omp critical
               bestScore = testScore;
               bestMove = child;
-            } //if  
+            } //if 
           } //for
+        }
       }
       else {
         // SERIAL TREE SEARCH
