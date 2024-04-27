@@ -1,5 +1,13 @@
 CXX = g++
-CXXFLAGS = -std=c++20 -Wall
+CXXFLAGS = -std=c++20 -g -Wall
+
+omp_sanitize:
+	rm -rf Runner testOutput.txt abOutput.txt output.pgn
+	$(CXX) $(CXXFLAGS) -fopenmp -fsanitize=address GameState.cpp ChessEngine.cpp Runner.cpp -o Runner
+
+omp:
+	rm -rf Runner testOutput.txt abOutput.txt output.pgn
+	$(CXX) $(CXXFLAGS) -fopenmp GameState.cpp ChessEngine.cpp Runner.cpp -o Runner
 
 test:
 	rm -rf Runner testOutput.txt abOutput.txt output.pgn
