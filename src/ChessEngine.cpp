@@ -171,7 +171,7 @@ double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
       if (depth == maxDepth_-2) {
         // std::cout << "Parallelized Depth: " << depth << std::endl;
         // PARALLELING FOR TASKS
-        #pragma omp parallel for firstprivate(gs) schedule(static)
+        #pragma omp parallel for firstprivate(gs) private(testScore) shared(bestScore) schedule(static)
         for (MoveNode& child : mn.getChildren()) {
             // std::cout << "Beginning of move loop running in thread: " << omp_get_thread_num() << std::endl;
             
@@ -189,9 +189,11 @@ double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
 
             // Update bestMove
             if (!gs.getCurrPlayer() && testScore > bestScore) {
+              #pragma omp critical 
               bestScore = testScore;
               bestMove = child;
             } else if (gs.getCurrPlayer() && testScore < bestScore) {
+              #pragma omp critical
               bestScore = testScore;
               bestMove = child;
             } //if  
