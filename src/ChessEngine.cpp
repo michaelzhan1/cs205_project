@@ -192,98 +192,49 @@ double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
   return bestScore;
 } //scoreTree
 
-double ChessEngine::scoreTreeAlphaBeta(GameState &gs, MoveNode& mn, int depth, double alpha, double beta) {
+ddouble ChessEngine::scoreTreeAlphaBeta(GameState &gs, MoveNode& mn, int depth, double alpha, double beta) {
   MoveNode bestMove;
   double bestScore = !gs.getCurrPlayer() ? -1e12 : 1e12;
   double testScore;
 
   // Base case
   if (mn.getChildren().size() == 0 || gs.isGameOver()) {
-    std::cout << "Score Position Depth: " << depth << std::endl;
     bestScore = scorePosition(gs);
     return bestScore;
   } else {
-    // Perform Tree Search, Begin parallel region at second to last depth to parallelize score Position
-    if (depth == maxDepth_-1) {
-      // Parallelized Search
-      std::cout << "Parallelized Depth: " << depth << std::endl;
-      #pragma omp parallel 
-      {
-        #pragma omp single 
-        {
-          for (MoveNode& child : mn.getChildren()) {
-              gs.getBoard().makeMove(child.getMove());
-              #pragma omp task 
-              {
-                testScore = scoreTreeAlphaBeta(gs, child, depth + 1, alpha, beta);
-              }
-              gs.unmakeMove(child.getMove());
+    for (MoveNode& child : mn.getChildren()) {
+      gs.getBoard().makeMove(child.getMove());
+      testScore = scoreTreeAlphaBeta(gs, child, depth + 1, alpha, beta);
+      gs.unmakeMove(child.getMove());
 
-              // Adjust score for checkmates
-              if (testScore == 100000) {
-                testScore -= depth;
-              } else if (testScore == -100000) {
-                testScore += depth;
-              } //if
-              // update best move
-              if (gs.getCurrPlayer() == 0) {
-                if (testScore > bestScore) {
-                  bestScore = testScore;
-                  bestMove = child;
-                } //if
-                alpha = std::max(alpha, bestScore);
-              } //if
-              else {
-                if (testScore < bestScore) {
-                  bestScore = testScore;
-                  bestMove = child;
-                } //if
-                beta = std::min(beta, bestScore);
-              } //if
+      // Adjust score for checkmates
+      if (testScore == 100000) {
+        testScore -= depth;
+      } else if (testScore == -100000) {
+        testScore += depth;
+      } //if
 
-              // pruning condition
-              if (beta <= alpha || alpha == 100000 || beta == -100000) {
-                break;
-              } //if
-          } //for
-        }
-      }
-    }
-    else {
-      // Serial Tree Search
-      for (MoveNode& child : mn.getChildren()) {
-        gs.getBoard().makeMove(child.getMove());
-        testScore = scoreTreeAlphaBeta(gs, child, depth + 1, alpha, beta);
-        gs.unmakeMove(child.getMove());
+      // update best move
+      if (gs.getCurrPlayer() == 0) {
+        if (testScore > bestScore) {
+          bestScore = testScore;
+          bestMove = child;
+        } //if
+        alpha = std::max(alpha, bestScore);
+      } //if
+      else {
+        if (testScore < bestScore) {
+          bestScore = testScore;
+          bestMove = child;
+        } //if
+        beta = std::min(beta, bestScore);
+      } //if
 
-        // Adjust score for checkmates
-        if (testScore == 100000) {
-          testScore -= depth;
-        } else if (testScore == -100000) {
-          testScore += depth;
-        } //if
-        // update best move
-        if (gs.getCurrPlayer() == 0) {
-          if (testScore > bestScore) {
-            bestScore = testScore;
-            bestMove = child;
-          } //if
-          alpha = std::max(alpha, bestScore);
-        } //if
-        else {
-          if (testScore < bestScore) {
-            bestScore = testScore;
-            bestMove = child;
-          } //if
-          beta = std::min(beta, bestScore);
-        } //if
-
-        // pruning condition
-        if (beta <= alpha || alpha == 100000 || beta == -100000) {
-          break;
-        } //if
-      } //for
-    }
+      // pruning condition
+      if (beta <= alpha || alpha == 100000 || beta == -100000) {
+        break;
+      } //if
+    } //for
   } //if
 
   return bestScore;
