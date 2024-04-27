@@ -196,45 +196,91 @@ double ChessEngine::scoreTreeAlphaBeta(GameState &gs, MoveNode& mn, int depth, d
   MoveNode bestMove;
   double bestScore = !gs.getCurrPlayer() ? -1e12 : 1e12;
   double testScore;
+  bool pruneFlag;
 
   // Base case
   if (mn.getChildren().size() == 0 || gs.isGameOver()) {
     bestScore = scorePosition(gs);
     return bestScore;
   } else {
-    for (MoveNode& child : mn.getChildren()) {
-      gs.getBoard().makeMove(child.getMove());
-      testScore = scoreTreeAlphaBeta(gs, child, depth + 1, alpha, beta);
-      gs.unmakeMove(child.getMove());
+    // if second to last tree layer, parallelize for
+    if (depth == maxDepth_-2) {
+      #pragma omp parallel for firstprivate(gs) private (testScore) shared(bestScore, bestMove, pruneFlag) schedule(static)
+      for (MoveNode& child : mn.getChildren()) { 
+        if (!pruneFlag) {
+          gs.getBoard().makeMove(child.getMove());
+          testScore = scoreTreeAlphaBeta(gs, child, depth + 1, alpha, beta);
+          gs.unmakeMove(child.getMove());
 
-      // Adjust score for checkmates
-      if (testScore == 100000) {
-        testScore -= depth;
-      } else if (testScore == -100000) {
-        testScore += depth;
-      } //if
+          // Adjust score for checkmates
+          if (testScore == 100000) {
+            testScore -= depth;
+          } else if (testScore == -100000) {
+            testScore += depth;
+          } //if
 
-      // update best move
-      if (gs.getCurrPlayer() == 0) {
-        if (testScore > bestScore) {
-          bestScore = testScore;
-          bestMove = child;
+          // update best move
+          #pragma omp critical
+          {
+          if (gs.getCurrPlayer() == 0) {
+            if (testScore > bestScore) {
+              bestScore = testScore;
+              bestMove = child;
+            } //if
+            alpha = std::max(alpha, bestScore);
+          } //if
+          else {
+            if (testScore < bestScore) {
+              bestScore = testScore;
+              bestMove = child;
+            } //if
+            beta = std::min(beta, bestScore);
+          } //if
+          }
+
+          // pruning condition
+          if (beta <= alpha || alpha == 100000 || beta == -100000) {
+            pruneFlag = true;
+          } //if
+        }
+      } //for
+    }
+    else {
+      // all other layers, run serially
+      for (MoveNode& child : mn.getChildren()) { 
+        gs.getBoard().makeMove(child.getMove());
+        testScore = scoreTreeAlphaBeta(gs, child, depth + 1, alpha, beta);
+        gs.unmakeMove(child.getMove());
+
+        // Adjust score for checkmates
+        if (testScore == 100000) {
+          testScore -= depth;
+        } else if (testScore == -100000) {
+          testScore += depth;
         } //if
-        alpha = std::max(alpha, bestScore);
-      } //if
-      else {
-        if (testScore < bestScore) {
-          bestScore = testScore;
-          bestMove = child;
-        } //if
-        beta = std::min(beta, bestScore);
-      } //if
 
-      // pruning condition
-      if (beta <= alpha || alpha == 100000 || beta == -100000) {
-        break;
-      } //if
-    } //for
+        // update best move
+        if (gs.getCurrPlayer() == 0) {
+          if (testScore > bestScore) {
+            bestScore = testScore;
+            bestMove = child;
+          } //if
+          alpha = std::max(alpha, bestScore);
+        } //if
+        else {
+          if (testScore < bestScore) {
+            bestScore = testScore;
+            bestMove = child;
+          } //if
+          beta = std::min(beta, bestScore);
+        } //if
+
+        // pruning condition
+        if (beta <= alpha || alpha == 100000 || beta == -100000) {
+          break;
+        } //if
+      } //for
+    }
   } //if
 
   return bestScore;
