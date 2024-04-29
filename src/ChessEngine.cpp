@@ -89,11 +89,11 @@ void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
   movegen::legalmoves(moves, gs.getBoard());
   {
       if (omp_get_level() == 0) {
-        #pragma omp parallel for firstprivate(gs, currDepth) shared(mn)
+        #pragma omp parallel for firstprivate(gs, currDepth) shared(mn) schedule(static)
         for (auto move : moves) {
             // std::cout << "PARALLEL FOR " << std::endl;
             MoveNode child (move);
-            #pragma omp critical
+            // #pragma omp critical
             // std::cout << "Depth: " << currDepth << "Thread: " << omp_get_thread_num() << "Par Level " << omp_get_level() << "MN address " << &mn << "Child address " << &child << std::endl;
             gs.getBoard().makeMove(move);
             buildTree(gs, child, currDepth + 1);
