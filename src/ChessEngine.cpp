@@ -231,9 +231,13 @@ double ChessEngine::scoreTreeAlphaBeta(GameState &gs, MoveNode& mn, int depth, d
   } else {
     // if second to last tree layer, parallelize for
     if (depth == maxDepth_-2) {
+      std::vector<MoveNode> children = mn.getChildren();
+      size_t child_size = mn.getChildren().size();
       #pragma omp parallel for firstprivate(gs) private (testScore) shared(bestScore, bestMove, pruneFlag) schedule(static)
-      for (MoveNode& child : mn.getChildren()) { 
+      for (size_t i = 0; i < child_size; i++) {
+      //for (MoveNode& child : mn.getChildren()) { 
         if (!pruneFlag) {
+          MoveNode& child = children[i];
           gs.getBoard().makeMove(child.getMove());
           testScore = scoreTreeAlphaBeta(gs, child, depth + 1, alpha, beta);
           gs.unmakeMove(child.getMove());
