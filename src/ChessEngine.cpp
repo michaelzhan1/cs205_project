@@ -82,13 +82,50 @@ double ChessEngine::scorePosition(GameState& game) {
   return eval;
 } //scorePos
 
+void buildTree_(GameState& gs, MoveNode& mn, int currDepth) {
+  if (omp_get_level() == 0) {
+        size_t child_size = moves.size();
+        #pragma omp parallel for firstprivate(gs, currDepth) shared(mn) schedule(dynamic)
+        for (size_t i = 0; i < child_size; i++) {
+        //for (auto move : moves) {
+            // std::cout << "PARALLEL FOR " << std::endl;
+            Move move = moves[i];
+            MoveNode child (move);
+            // #pragma omp critical
+            // std::cout << "Depth: " << currDepth << "Thread: " << omp_get_thread_num() << "Par Level " << omp_get_level() << "MN address " << &mn << "Child address " << &child << std::endl;
+            gs.getBoard().makeMove(move);
+            buildTree_(gs, child, currDepth + 1);
+            gs.getBoard().unmakeMove(move); 
+
+            #pragma omp critical
+            mn.addChild(child);
+            
+            count += 1;
+          }
+      }
+      else {
+        for (auto move : moves) {
+            // std::cout << "Depth: " << currDepth << "TID " << omp_get_thread_num() << "Level: " << omp_get_level() << std::endl;
+            MoveNode child (move);
+            gs.getBoard().makeMove(move);
+            buildTree_(gs, child, currDepth + 1);
+            gs.getBoard().unmakeMove(move); 
+            mn.addChild(child);
+            
+            count += 1;
+          }
+  }
+} //buildTree_
+
 void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
                                   int currDepth) {
+  // std::cout << "BUILD" << std::endl;
   if (currDepth == maxDepth_) 
   return;
   Movelist moves;
   int count = 0;
   movegen::legalmoves(moves, gs.getBoard());
+
 
   int start = 0;
   int end = moves.size() - 1;
@@ -104,11 +141,12 @@ void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
   for (int i = start; i <= end; i++) {
     MoveNode child (moves[i]);
     gs.getBoard().makeMove(moves[i]);
-    buildTree(gs, child, currDepth + 1);
+    buildTree_(gs, child, currDepth + 1);
     gs.getBoard().unmakeMove(moves[i]);
     mn.addChild(child);
   } //for
 } //buildTree
+
 
 void ChessEngine::playBestMove(GameState &gs, bool useAlphaBeta) {
   //Build the move tree
@@ -175,7 +213,6 @@ void ChessEngine::playBestMove(GameState &gs, bool useAlphaBeta) {
   gs.getBoard().makeMove(globalBestMove);
 } //getBestMove
 
-
 double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
   MoveNode bestMove;
   double bestScore = !gs.getCurrPlayer() ? -1e12 : 1e12;
@@ -190,9 +227,11 @@ double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
         // PARALLELING FOR TASKS
         #pragma omp parallel for firstprivate(gs) private (testScore) shared(bestScore, bestMove) schedule(static)
         for (MoveNode& child : mn.getChildren()) {
+
             gs.getBoard().makeMove(child.getMove());
             testScore = scoreTree(gs, child, depth + 1);
             gs.unmakeMove(child.getMove());
+            // std::cout << "Test Move: " << uci::moveToSan(gs.getBoard(), child.getMove()) << "Test Score: " << testScore << std::endl;
             // Adjust score for checkmates
             if (testScore == 100000) {
               testScore -= depth;
@@ -255,9 +294,13 @@ double ChessEngine::scoreTreeAlphaBeta(GameState &gs, MoveNode& mn, int depth, d
   } else {
     // if second to last tree layer, parallelize for
     if (depth == maxDepth_-2) {
+      std::vector<MoveNode> children = mn.getChildren();
+      size_t child_size = mn.getChildren().size();
       #pragma omp parallel for firstprivate(gs) private (testScore) shared(bestScore, bestMove, pruneFlag) schedule(static)
-      for (MoveNode& child : mn.getChildren()) { 
+      for (size_t i = 0; i < child_size; i++) {
+      //for (MoveNode& child : mn.getChildren()) { 
         if (!pruneFlag) {
+          MoveNode& child = children[i];
           gs.getBoard().makeMove(child.getMove());
           testScore = scoreTreeAlphaBeta(gs, child, depth + 1, alpha, beta);
           gs.unmakeMove(child.getMove());
@@ -270,7 +313,7 @@ double ChessEngine::scoreTreeAlphaBeta(GameState &gs, MoveNode& mn, int depth, d
           } //if
 
           // update best move
-          #pragma omp critical
+         #pragma omp critical
           {
           if (gs.getCurrPlayer() == 0) {
             if (testScore > bestScore) {
