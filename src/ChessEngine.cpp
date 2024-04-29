@@ -83,6 +83,11 @@ double ChessEngine::scorePosition(GameState& game) {
 } //scorePos
 
 void ChessEngine::buildTree_(GameState& gs, MoveNode& mn, int currDepth) {
+  if (currDepth == maxDepth_) 
+  return;
+  Movelist moves;
+  int count = 0;
+  movegen::legalmoves(moves, gs.getBoard());
   if (omp_get_level() == 0) {
         size_t child_size = moves.size();
         #pragma omp parallel for firstprivate(gs, currDepth) shared(mn) schedule(dynamic)
