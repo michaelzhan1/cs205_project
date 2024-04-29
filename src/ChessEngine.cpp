@@ -82,7 +82,7 @@ double ChessEngine::scorePosition(GameState& game) {
   return eval;
 } //scorePos
 
-void buildTree_(GameState& gs, MoveNode& mn, int currDepth) {
+void ChessEngine::buildTree_(GameState& gs, MoveNode& mn, int currDepth) {
   if (omp_get_level() == 0) {
         size_t child_size = moves.size();
         #pragma omp parallel for firstprivate(gs, currDepth) shared(mn) schedule(dynamic)

@@ -113,6 +113,7 @@ public:
 
   // Methods
   double scorePosition(GameState& game); // score the position of the game
+  void buildTree_(GameState& gs, MoveNode& mn, int currDepth);
   void buildTree(GameState& gs, MoveNode& mn, int currDepth);
   double scoreTree(GameState& gs, MoveNode &mn, int depth);
   double scoreTreeAlphaBeta(GameState& gs, MoveNode &mn, int depth, double alpha, double beta);
