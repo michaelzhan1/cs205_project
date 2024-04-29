@@ -82,6 +82,7 @@ double ChessEngine::scorePosition(GameState& game) {
 
 void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
                                   int currDepth) {
+  // std::cout << "BUILD" << std::endl;
   if (currDepth == maxDepth_) 
   return;
   Movelist moves;
@@ -89,9 +90,12 @@ void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
   movegen::legalmoves(moves, gs.getBoard());
   {
       if (omp_get_level() == 0) {
-        #pragma omp parallel for firstprivate(gs, currDepth) shared(mn) schedule(static)
-        for (auto move : moves) {
+        size_t child_size = moves.size();
+        #pragma omp parallel for firstprivate(gs, currDepth) shared(mn) schedule(dynamic)
+        for (size_t i = 0; i < child_size; i++) {
+        //for (auto move : moves) {
             // std::cout << "PARALLEL FOR " << std::endl;
+            Move move = moves[i];
             MoveNode child (move);
             // #pragma omp critical
             // std::cout << "Depth: " << currDepth << "Thread: " << omp_get_thread_num() << "Par Level " << omp_get_level() << "MN address " << &mn << "Child address " << &child << std::endl;
@@ -99,7 +103,7 @@ void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
             buildTree(gs, child, currDepth + 1);
             gs.getBoard().unmakeMove(move); 
 
-          #pragma omp critical
+            #pragma omp critical
             mn.addChild(child);
             
             count += 1;
@@ -142,7 +146,7 @@ void ChessEngine::playBestMove(GameState &gs, bool useAlphaBeta) {
     } //if  
   } //for
 
-  std::cout << uci::moveToSan(gs.getBoard(), bestMove.getMove()) << "\n";
+  std::cout << uci::moveToSan(gs.getBoard(), bestMove.getMove()) << std::endl;
   gs.makeMove(bestMove.getMove());
 } //playBestMove
 
@@ -160,6 +164,7 @@ double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
         // PARALLELING FOR TASKS
         #pragma omp parallel for firstprivate(gs) private (testScore) shared(bestScore, bestMove) schedule(static)
         for (MoveNode& child : mn.getChildren()) {
+
             gs.getBoard().makeMove(child.getMove());
             testScore = scoreTree(gs, child, depth + 1);
             gs.unmakeMove(child.getMove());
