@@ -1,10 +1,14 @@
-#include "ChessEngine.h"
 #include <chrono>
 #include <vector>
 #include <cmath>
 #include <omp.h>
+#include "ChessEngine.h"
 
 int main (int argc, char* argv[]) {
+    if (argc < 3) { // allow for OMP flags to be used
+        std::cerr << "Usage: " << argv[0] << " <depth> <alphaBeta (0 or 1)>" << std::endl;
+        return 1;
+    }
 
     int depth = std::stoi(argv[1]);
     int alphaBeta = std::stoi(argv[2]);
@@ -22,13 +26,13 @@ int main (int argc, char* argv[]) {
     while (!state.isGameOver()) {
         engine.playBestMove(state,alphaBeta);
     }
-    int t;
     double end = MPI_Wtime();
-  
+
+    int t;
     #pragma omp parallel
         #pragma omp single
         t = omp_get_num_threads();
     
     if (rank == 0) std::cout << "p = " << size << ", t = " << t << ", Game Time = " << end-start << "[s]" << std::endl;
     MPI_Finalize();
-}
+} //main

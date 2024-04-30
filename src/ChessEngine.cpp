@@ -1,11 +1,10 @@
-#include "ChessEngine.h"
 #include <iostream>
 #include <string>
 #include <float.h>
-#include <omp.h>
+#include "ChessEngine.h"
 
+/* ===== CONSTRUCTORS ===== */
 ChessEngine::ChessEngine(int depth, int rank, int size) {
-  maxDepth_ = depth;
   for (int i = 0; i < 64; i++) {
     PAWN_B_PST[i] = PAWN_W_PST[63-i];
     KNIGHT_B_PST[i] = KNIGHT_W_PST[63-i];
@@ -14,21 +13,18 @@ ChessEngine::ChessEngine(int depth, int rank, int size) {
     QUEEN_B_PST[i] = QUEEN_W_PST[63-i];
     KING_B_PST[i] = KING_W_PST[63-i];
   } //for
-  rank_ = rank;
-  size_ = size;
+  _maxDepth = depth;
+  _rank = rank;
+  _size = size;
 } //Constructor
 
-ChessEngine::~ChessEngine() {
-} //Destructor
+ChessEngine::~ChessEngine() {}
 
-int ChessEngine::getDepth() {
-  return maxDepth_;
-} //getDepth
+/* ===== GETTERS/SETTERS ===== */
+int ChessEngine::getDepth() {return _maxDepth;}
+void ChessEngine::setDepth(int depth) {_maxDepth = depth;}
 
-void ChessEngine::setDepth(int depth) {
-  maxDepth_ = depth;
-} //setDepth
-
+/* ===== GAME TREE ===== */
 double ChessEngine::scorePosition(GameState& game) {
   /* ===== HCE's taken from Sophia, Bartek Spitza ===== */
   std::pair<GameResultReason, GameResult> res = game.getBoard().isGameOver();
@@ -36,7 +32,6 @@ double ChessEngine::scorePosition(GameState& game) {
   else if (res.second == GameResult::LOSE) return game.getCurrPlayer() == GameState::Player::WHITE ? MIN_EVAL : MAX_EVAL;
   
   int eval = 0;
-
   for (int i = 0; i < 8; i++) {
     for (int j = 0; j < 8; j++) {
       switch (game.getBoard().board_[i * 8 + j]) {
@@ -79,68 +74,56 @@ double ChessEngine::scorePosition(GameState& game) {
       } //switch
     } //for
   } //for
+
   return eval;
 } //scorePos
 
 void ChessEngine::buildTree_(GameState& gs, MoveNode& mn, int currDepth) {
-  if (currDepth == maxDepth_) 
-  return;
+  if (currDepth == _maxDepth) return;
+
   Movelist moves;
-  int count = 0;
   movegen::legalmoves(moves, gs.getBoard());
   if (omp_get_level() == 0) {
-        size_t child_size = moves.size();
-        #pragma omp parallel for firstprivate(gs, currDepth) shared(mn) schedule(dynamic)
-        for (size_t i = 0; i < child_size; i++) {
-        //for (auto move : moves) {
-            // std::cout << "PARALLEL FOR " << std::endl;
-            Move move = moves[i];
-            MoveNode child (move);
-            // #pragma omp critical
-            // std::cout << "Depth: " << currDepth << "Thread: " << omp_get_thread_num() << "Par Level " << omp_get_level() << "MN address " << &mn << "Child address " << &child << std::endl;
-            gs.getBoard().makeMove(move);
-            buildTree_(gs, child, currDepth + 1);
-            gs.getBoard().unmakeMove(move); 
+    size_t child_size = moves.size();
 
-            #pragma omp critical
-            mn.addChild(child);
-            
-            count += 1;
-          }
-      }
-      else {
-        for (auto move : moves) {
-            // std::cout << "Depth: " << currDepth << "TID " << omp_get_thread_num() << "Level: " << omp_get_level() << std::endl;
-            MoveNode child (move);
-            gs.getBoard().makeMove(move);
-            buildTree_(gs, child, currDepth + 1);
-            gs.getBoard().unmakeMove(move); 
-            mn.addChild(child);
-            
-            count += 1;
-          }
-  }
+    #pragma omp parallel for firstprivate(gs, currDepth) shared(mn) schedule(dynamic)
+    for (size_t i = 0; i < child_size; i++) {
+      Move move = moves[i];
+      MoveNode child (move);
+      gs.getBoard().makeMove(move);
+      buildTree_(gs, child, currDepth + 1);
+      gs.getBoard().unmakeMove(move); 
+
+      #pragma omp critical
+      mn.addChild(child);
+    } //for
+  } else {
+    for (auto move : moves) {
+      MoveNode child (move);
+      gs.getBoard().makeMove(move);
+      buildTree_(gs, child, currDepth + 1);
+      gs.getBoard().unmakeMove(move); 
+      mn.addChild(child);
+    } //for
+  } //if
 } //buildTree_
 
-void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
-                                  int currDepth) {
-  // std::cout << "BUILD" << std::endl;
-  if (currDepth == maxDepth_) 
-  return;
+void ChessEngine::buildTree(GameState& gs, MoveNode& mn, int currDepth) {
+  if (currDepth == _maxDepth) return;
+
+  // Generate moves
   Movelist moves;
   movegen::legalmoves(moves, gs.getBoard());
 
-
+  // Calculate start and end indices
   int start = 0;
   int end = moves.size() - 1;
-
-  // Calculate start and end indices
   if (currDepth == 0) {
     std::pair<int,int> indices = getProcessIndices(moves.size());
     start = indices.first;
     end = indices.second;
-  }
-  
+  } //if
+
   // Build subtrees on specified indices
   for (int i = start; i <= end; i++) {
     MoveNode child (moves[i]);
@@ -151,11 +134,11 @@ void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
   } //for
 } //buildTree
 
-
 void ChessEngine::playBestMove(GameState &gs, bool useAlphaBeta) {
   //Build the move tree
   MoveNode root;
   buildTree(gs, root, 0);
+
   //Init bestMove
   MoveNode localBestMove;
   double localBestScore = !gs.getCurrPlayer() ? -1e6 : 1e6;
@@ -164,7 +147,8 @@ void ChessEngine::playBestMove(GameState &gs, bool useAlphaBeta) {
   // Get local best move
   for (MoveNode& child : root.getChildren()) {
     gs.getBoard().makeMove(child.getMove());
-    localTestScore = useAlphaBeta ? scoreTreeAlphaBeta(gs, child, 0, -DBL_MAX, DBL_MAX) : scoreTree(gs, child, 0);
+    localTestScore = useAlphaBeta ? scoreTreeAlphaBeta(gs, child, 0, -DBL_MAX, DBL_MAX)
+                                  : scoreTree(gs, child, 0);
     gs.unmakeMove(child.getMove());
     if (!gs.getCurrPlayer() && localTestScore > localBestScore) {
       localBestScore = localTestScore;
@@ -175,47 +159,47 @@ void ChessEngine::playBestMove(GameState &gs, bool useAlphaBeta) {
     } //if  
   } //for
 
-
   // Gather all local best moves in rank 0
   int* sendMoveBuf = packMove(localBestMove.getMove());;
-  int* recvMoveBuf = new int[4*size_];
+  int* recvMoveBuf = new int[4*_size];
 
   int sendScoreBuf = localBestScore;
-  int* recvScoreBuf = new int[size_];
+  int* recvScoreBuf = new int[_size];
 
   int globalBestMoveBuf[4];
   
   MPI_Barrier(MPI_COMM_WORLD);
-  MPI_Gather(sendMoveBuf,4,MPI_INT,recvMoveBuf,4,MPI_INT,0,MPI_COMM_WORLD);
-  MPI_Gather(&sendScoreBuf,1,MPI_INT,recvScoreBuf,1,MPI_INT,0,MPI_COMM_WORLD);
+  MPI_Gather(sendMoveBuf, 4, MPI_INT, recvMoveBuf, 4, MPI_INT, 0, MPI_COMM_WORLD);
+  MPI_Gather(&sendScoreBuf, 1, MPI_INT, recvScoreBuf, 1, MPI_INT, 0, MPI_COMM_WORLD);
  
   //Get global best move
-  if (rank_ == 0) {
+  if (_rank == 0) {
     int bestRank = 0;
     double globalBestScore = !gs.getCurrPlayer() ? -1e6 : 1e6;
-    for (int i = 0; i < size_; i++) {
+    for (int i = 0; i < _size; i++) {
       if (!gs.getCurrPlayer() && recvScoreBuf[i] > globalBestScore) {
-          bestRank = i;
-          globalBestScore = recvScoreBuf[i];
-      }
-      else if (gs.getCurrPlayer() && recvScoreBuf[i] < globalBestScore) {
         bestRank = i;
         globalBestScore = recvScoreBuf[i];
-      }
+      } else if (gs.getCurrPlayer() && recvScoreBuf[i] < globalBestScore) {
+        bestRank = i;
+        globalBestScore = recvScoreBuf[i];
+      } //if
     } //for
 
     // Pack global best move to be broadcast
-    for (int i = 0; i < 4; i++) {globalBestMoveBuf[i] = recvMoveBuf[bestRank*4+i];}
-  }
+    for (int i = 0; i < 4; i++) {
+      globalBestMoveBuf[i] = recvMoveBuf[bestRank*4+i];
+    } //for
+  } //if
   
   // Broadcast global best move
-  MPI_Bcast(globalBestMoveBuf,4,MPI_INT,0,MPI_COMM_WORLD);
+  MPI_Bcast(globalBestMoveBuf, 4, MPI_INT, 0, MPI_COMM_WORLD);
   
   // Make global best move
   Move globalBestMove = unpackMove(globalBestMoveBuf);
 
   #pragma omp single
-  if (rank_ == 0){std::cout << uci::moveToSan(gs.getBoard(), globalBestMove) << "\n";}
+  if (_rank == 0){std::cout << uci::moveToSan(gs.getBoard(), globalBestMove) << "\n";}
   
   gs.getBoard().makeMove(globalBestMove);
 } //getBestMove
@@ -225,64 +209,60 @@ double ChessEngine::scoreTree(GameState &gs, MoveNode& mn, int depth) {
   double bestScore = !gs.getCurrPlayer() ? -1e12 : 1e12;
   double testScore;
 
-  // Base case
-  if (mn.getChildren().size() == 0 || gs.isGameOver()) {
-    testScore = scorePosition(gs);
-    return testScore;
-  } else {
-      if (depth == maxDepth_-2) {
-        // PARALLELING FOR TASKS
-        #pragma omp parallel for firstprivate(gs) private (testScore) shared(bestScore, bestMove) schedule(static)
-        for (MoveNode& child : mn.getChildren()) {
+  if (mn.getChildren().size() == 0 || gs.isGameOver()) { // Base case
+    return scorePosition(gs);
+  } else if (depth == _maxDepth - 2) { // Parallelize second to last layer
+    std::vector<MoveNode> children = mn.getChildren();
+    int child_size = mn.getChildren().size();
 
-            gs.getBoard().makeMove(child.getMove());
-            testScore = scoreTree(gs, child, depth + 1);
-            gs.unmakeMove(child.getMove());
-            // std::cout << "Test Move: " << uci::moveToSan(gs.getBoard(), child.getMove()) << "Test Score: " << testScore << std::endl;
-            // Adjust score for checkmates
-            if (testScore == 100000) {
-              testScore -= depth;
-            } else if (testScore == -100000) {
-              testScore += depth;
-            } //if
+    #pragma omp parallel for firstprivate(gs) private (testScore) shared(bestScore, bestMove) schedule(static)
+    for (int i = 0; i < child_size; i++) {
+      MoveNode& child = children[i];
+      gs.getBoard().makeMove(child.getMove());
+      testScore = scoreTree(gs, child, depth + 1);
+      gs.unmakeMove(child.getMove());
 
-            // Update bestMove
-            #pragma omp critical 
-            {
-            if (!gs.getCurrPlayer() && testScore > bestScore) {
-              bestScore = testScore;
-              bestMove = child;
-            } else if (gs.getCurrPlayer() && testScore < bestScore) {
-              bestScore = testScore;
-              bestMove = child;
-            } //if 
-          } //for
-        }
-      }
-      else {
-        // SERIAL TREE SEARCH
-        for (MoveNode& child : mn.getChildren()) {
-          gs.getBoard().makeMove(child.getMove());
-          testScore = scoreTree(gs, child, depth + 1);
-          gs.unmakeMove(child.getMove());
+      // Adjust score for checkmates
+      if (testScore == 100000) {
+        testScore -= depth;
+      } else if (testScore == -100000) {
+        testScore += depth;
+      } //if
 
-          // Adjust score for checkmates
-          if (testScore == 100000) {
-            testScore -= depth;
-          } else if (testScore == -100000) {
-            testScore += depth;
-          } //if
+      // Update bestMove
+      #pragma omp critical 
+      {
+        if (!gs.getCurrPlayer() && testScore > bestScore) {
+          bestScore = testScore;
+          bestMove = child;
+        } else if (gs.getCurrPlayer() && testScore < bestScore) {
+          bestScore = testScore;
+          bestMove = child;
+        } //if 
+      } //omp critical
+    } //for
+  } else { // Serial tree search on other layers
+    for (MoveNode& child : mn.getChildren()) {
+      gs.getBoard().makeMove(child.getMove());
+      testScore = scoreTree(gs, child, depth + 1);
+      gs.unmakeMove(child.getMove());
 
-          // Update bestMove
-          if (!gs.getCurrPlayer() && testScore > bestScore) {
-            bestScore = testScore;
-            bestMove = child;
-          } else if (gs.getCurrPlayer() && testScore < bestScore) {
-            bestScore = testScore;
-            bestMove = child;
-          } //if  
-        } //for
-      }
+      // Adjust score for checkmates
+      if (testScore == 100000) {
+        testScore -= depth;
+      } else if (testScore == -100000) {
+        testScore += depth;
+      } //if
+
+      // Update bestMove
+      if (!gs.getCurrPlayer() && testScore > bestScore) {
+        bestScore = testScore;
+        bestMove = child;
+      } else if (gs.getCurrPlayer() && testScore < bestScore) {
+        bestScore = testScore;
+        bestMove = child;
+      } //if  
+    } //for
   } //if
 
   return bestScore;
@@ -294,60 +274,16 @@ double ChessEngine::scoreTreeAlphaBeta(GameState &gs, MoveNode& mn, int depth, d
   double testScore;
   bool pruneFlag;
 
-  // Base case
-  if (mn.getChildren().size() == 0 || gs.isGameOver()) {
-    bestScore = scorePosition(gs);
-    return bestScore;
-  } else {
-    // if second to last tree layer, parallelize for
-    if (depth == maxDepth_-2) {
-      std::vector<MoveNode> children = mn.getChildren();
-      size_t child_size = mn.getChildren().size();
-      #pragma omp parallel for firstprivate(gs) private (testScore) shared(bestScore, bestMove, pruneFlag) schedule(static)
-      for (size_t i = 0; i < child_size; i++) {
-      //for (MoveNode& child : mn.getChildren()) { 
-        if (!pruneFlag) {
-          MoveNode& child = children[i];
-          gs.getBoard().makeMove(child.getMove());
-          testScore = scoreTreeAlphaBeta(gs, child, depth + 1, alpha, beta);
-          gs.unmakeMove(child.getMove());
+  if (mn.getChildren().size() == 0 || gs.isGameOver()) { // Base case
+    return scorePosition(gs);
+  } else if (depth == _maxDepth-2) { // Parallelize second to last layer
+    std::vector<MoveNode> children = mn.getChildren();
+    size_t child_size = mn.getChildren().size();
 
-          // Adjust score for checkmates
-          if (testScore == 100000) {
-            testScore -= depth;
-          } else if (testScore == -100000) {
-            testScore += depth;
-          } //if
-
-          // update best move
-         #pragma omp critical
-          {
-          if (gs.getCurrPlayer() == 0) {
-            if (testScore > bestScore) {
-              bestScore = testScore;
-              bestMove = child;
-            } //if
-            alpha = std::max(alpha, bestScore);
-          } //if
-          else {
-            if (testScore < bestScore) {
-              bestScore = testScore;
-              bestMove = child;
-            } //if
-            beta = std::min(beta, bestScore);
-          } //if
-          }
-
-          // pruning condition
-          if (beta <= alpha || alpha == 100000 || beta == -100000) {
-            pruneFlag = true;
-          } //if
-        }
-      } //for
-    }
-    else {
-      // all other layers, run serially
-      for (MoveNode& child : mn.getChildren()) { 
+    #pragma omp parallel for firstprivate(gs) private (testScore) shared(bestScore, bestMove, pruneFlag) schedule(static)
+    for (size_t i = 0; i < child_size; i++) {
+      if (!pruneFlag) {
+        MoveNode& child = children[i];
         gs.getBoard().makeMove(child.getMove());
         testScore = scoreTreeAlphaBeta(gs, child, depth + 1, alpha, beta);
         gs.unmakeMove(child.getMove());
@@ -360,68 +296,87 @@ double ChessEngine::scoreTreeAlphaBeta(GameState &gs, MoveNode& mn, int depth, d
         } //if
 
         // update best move
-        if (gs.getCurrPlayer() == 0) {
-          if (testScore > bestScore) {
+        #pragma omp critical
+        {
+          if (gs.getCurrPlayer() == 0 && testScore > bestScore) {
             bestScore = testScore;
             bestMove = child;
-          } //if
-          alpha = std::max(alpha, bestScore);
-        } //if
-        else {
-          if (testScore < bestScore) {
+            alpha = std::max(alpha, bestScore);
+          } else if (gs.getCurrPlayer() == 1 && testScore < bestScore) {
             bestScore = testScore;
             bestMove = child;
+            beta = std::min(beta, bestScore);
           } //if
-          beta = std::min(beta, bestScore);
-        } //if
+        }
 
         // pruning condition
-        if (beta <= alpha || alpha == 100000 || beta == -100000) {
-          break;
-        } //if
-      } //for
-    }
+        if (beta <= alpha || alpha == 100000 || beta == -100000) pruneFlag = true;
+      } //if
+    } //for
+  } else { // Serial tree search on other layers
+    for (MoveNode& child : mn.getChildren()) { 
+      gs.getBoard().makeMove(child.getMove());
+      testScore = scoreTreeAlphaBeta(gs, child, depth + 1, alpha, beta);
+      gs.unmakeMove(child.getMove());
+
+      // Adjust score for checkmates
+      if (testScore == 100000) {
+        testScore -= depth;
+      } else if (testScore == -100000) {
+        testScore += depth;
+      } //if
+
+      // update best move
+      if (gs.getCurrPlayer() == 0 && testScore > bestScore) {
+        bestScore = testScore;
+        bestMove = child;
+        alpha = std::max(alpha, bestScore);
+      } else if (gs.getCurrPlayer() == 1 && testScore < bestScore) {
+        bestScore = testScore;
+        bestMove = child;
+        beta = std::min(beta, bestScore);
+      } //if
+
+      // pruning condition
+      if (beta <= alpha || alpha == 100000 || beta == -100000) break;
+    } //for
   } //if
 
   return bestScore;
 } //scoreTreeAlphaBeta
 
 std::pair<int,int> ChessEngine::getProcessIndices(int numChildren) {
+  int start, end;
+  int quot = numChildren/_size;
+  
+  // Number of children is greater than procesors
+  if (quot > 0) {
+    start = _rank * quot;
+    end = start + quot - 1; 
 
-    int start, end;
-    int quot = numChildren/size_;
-    
-    // Number of children is greater than procesors
-    if (quot > 0) {
-      
-      start = rank_ * quot;
-      end = start + quot - 1; 
+    const int rem = numChildren % _size;
+    if (_rank < rem) {
+        start += _rank;
+        end += _rank + 1;
+    } else {
+        start += rem;
+        end += rem; 
+    } //if
+  } //if
 
-      const int rem = numChildren % size_;
-      if (rank_ < rem) {
-          start += rank_;
-          end += rank_ + 1;
-      }
-      else {
-          start += rem;
-          end += rem; 
-      }
-    }
-
-    // Number of children is smaller than number of processors
-    else {
-      if (rank_ < numChildren) {
-        start = rank_;
-        end = rank_;
-      }
-      else {
-        start = 0;
-        end = -1;
-      }
-    }
+  // Number of children is smaller than number of processors
+  else {
+    if (_rank < numChildren) {
+      start = _rank;
+      end = _rank;
+    } else {
+      start = 0;
+      end = -1;
+    } //if
+  } //else
 
   return std::pair<int, int> {start,end};
-}
+} //getProcessIndices
 
 int* ChessEngine::packMove(Move move) {
   int* buf = new int[4];
@@ -430,26 +385,26 @@ int* ChessEngine::packMove(Move move) {
   buf[2] = move.to().index();
   buf[3] = move.promotionType();
   return buf;
-}
+} //packMove
 
 Move ChessEngine::unpackMove(const int buf[]) {
+  switch (buf[0]) {
+    case Move::NULL_MOVE:
+      return Move().make<Move::NULL_MOVE>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
+      break;
+    case Move::NORMAL:
+      return Move().make<Move::NORMAL>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
+      break;
+    case Move::PROMOTION:
+      return Move().make<Move::PROMOTION>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
+      break;
+    case Move::ENPASSANT:
+      return Move().make<Move::ENPASSANT>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
+      break;
+    case Move::CASTLING:
+      return Move().make<Move::CASTLING>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
+      break;
+  } //switch
 
-    switch (buf[0]) {
-        case Move::NULL_MOVE:
-            return Move().make<Move::NULL_MOVE>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
-            break;
-        case Move::NORMAL:
-            return Move().make<Move::NORMAL>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
-            break;
-        case Move::PROMOTION:
-            return Move().make<Move::PROMOTION>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
-            break;
-        case Move::ENPASSANT:
-            return Move().make<Move::ENPASSANT>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
-            break;
-        case Move::CASTLING:
-            return Move().make<Move::CASTLING>(Square(buf[1]),Square(buf[2]),PieceType::underlying(buf[3]));
-            break;
-    }
-    return Move();      
-} 
+  return Move();      
+} //unpackMove

@@ -1,54 +1,24 @@
 #include "GameState.h"
 
 /* ===== CONSTRUCTORS ===== */
-GameState::GameState()
-  : children (), board ()
-{
-} //Default
-
-GameState::GameState(const GameState &g)
-  : children(), board(g.getBoardCopy())
-{
-} //Copy
-
-GameState::~GameState() {
-} //Destructor
+GameState::GameState() : _board() {}
+GameState::GameState(const GameState &g) : _board(g.getBoardCopy()) {}
+GameState::~GameState() {}
 
 /* ===== BOARD STATE ===== */
-Board& GameState::getBoard() {
-  return board;
-} //getBoard
-
-void GameState::setBoard(Board b) {
-  board = b;
-} //setBoard
-
-Board GameState::getBoardCopy() const {
-  return Board(board.getFen());
-} //getBoard
-
-Bitboard GameState::getBitBoard() const {
-  return board.occ();
-} //getBitBoard
-
-uint64_t GameState::getBoardHash() const {
-  return board.hash();
-} //getBoardHash
+Board& GameState::getBoard() {return _board;}
+Board GameState::getBoardCopy() const {return Board(_board.getFen());}
+void GameState::setBoard(Board b) {_board = b;}
 
 bool GameState::isGameOver() const {
-  return board.isGameOver().second != GameResult::NONE;
+  return _board.isGameOver().second != GameResult::NONE;
 } //isGameOver
 
 GameState::Player GameState::getCurrPlayer() const {
-  return int(board.sideToMove()) == 0 ? GameState::Player::WHITE
-    : GameState::Player::BLACK;
+  return int(_board.sideToMove()) == 0 ? GameState::Player::WHITE
+                                      : GameState::Player::BLACK;
 } //getCurrPlayer
 
 /* ===== INTERACTION ===== */
-void GameState::makeMove(Move m) {
-  board.makeMove(m);
-} //makeMove
-
-void GameState::unmakeMove(Move m) {
-  board.unmakeMove(m);
-} //makeMove
+void GameState::makeMove(Move m) {_board.makeMove(m);}
+void GameState::unmakeMove(Move m) {_board.unmakeMove(m);}

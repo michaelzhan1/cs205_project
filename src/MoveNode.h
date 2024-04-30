@@ -9,18 +9,10 @@ using namespace chess;
 class MoveNode {
   public:
     /* ===== CONSTRUCTORS ===== */
-    MoveNode() {};
-
-    MoveNode(Move m) :
-      _m(m)
-    {};
-    
-    MoveNode(Move m, std::vector<MoveNode> c) :
-      _m(m), _children(c)
-    {}
-
-    ~MoveNode()
-    {}
+    MoveNode() {}
+    MoveNode(Move m) : _m(m) {}
+    MoveNode(Move m, std::vector<MoveNode> c) : _m(m), _children(c) {}
+    ~MoveNode() {}
     
     /* ===== GETTERS/SETTERS ===== */
     Move& getMove() {return _m;}
@@ -32,6 +24,6 @@ class MoveNode {
   private:
     Move _m;
     std::vector<MoveNode> _children;
-}; 
+};//Class MoveNode
 
 #endif

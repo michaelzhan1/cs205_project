@@ -10,35 +10,32 @@
 using namespace chess;
 
 class GameState {
- public:
-  /* ===== CONSTRUCTORS ===== */
-  GameState();
-  GameState(const GameState &g);
-  ~GameState();
+  public:
+    /* ===== CONSTRUCTORS ===== */
+    GameState();
+    GameState(const GameState &g);
+    ~GameState();
 
-  /* ===== BOARD VARIABLES ===== */
-  enum Player { WHITE, BLACK };
+    /* ===== BOARD VARIABLES ===== */
+    enum Player { WHITE, BLACK };
 
-  /* ===== BOARD STATE ===== */
-  Board& getBoard();
-  void setBoard(Board b);
-  Board getBoardCopy() const;
-  Bitboard getBitBoard() const;
-  uint64_t getBoardHash() const;
-  bool isGameOver() const;
-  Player getCurrPlayer() const;
-  
-  /* ===== TREE VARIABLES ===== */
-  std::vector<Move> children;
+    /* ===== BOARD STATE ===== */
+    Board& getBoard();
+    Board getBoardCopy() const;
+    void setBoard(Board b);
 
-  /* ===== INTERACTION ===== */
-  void makeMove(Move m);
-  void unmakeMove(Move m);
-  
-private:
-  /* ===== BOARD ===== */
-  Board board;
-}; //Class
+    bool isGameOver() const;
+    Player getCurrPlayer() const;
+
+    /* ===== INTERACTION ===== */
+    void makeMove(Move m);
+    void unmakeMove(Move m);
+
+  private:
+    /* ===== BOARD ===== */
+    char pad; // won't run without this, even if it's not used
+    Board _board;
+}; //Class GameState
 
 #endif
 
