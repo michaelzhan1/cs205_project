@@ -8,6 +8,7 @@ int main (int argc, char* argv[]) {
 
     int depth = std::stoi(argv[1]);
     int alphaBeta = std::stoi(argv[2]);
+
     int rank, size, provided;
 
     MPI_Init_thread(&argc, &argv, MPI_THREAD_MULTIPLE, &provided);
@@ -23,6 +24,7 @@ int main (int argc, char* argv[]) {
     }
     int t;
     double end = MPI_Wtime();
+  
     #pragma omp parallel
         #pragma omp single
         t = omp_get_num_threads();

@@ -29,7 +29,8 @@ class GameState {
   Player getCurrPlayer() const;
   
   /* ===== TREE VARIABLES ===== */
-  std::vector<MoveNode> children;
+  std::vector<Move> children;
+  int getNumChildren() const;
 
   /* ===== INTERACTION ===== */
   void addChild(MoveNode m);
