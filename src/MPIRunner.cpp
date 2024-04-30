@@ -30,4 +30,5 @@ int main (int argc, char* argv[]) {
         t = omp_get_num_threads();
     
     if (rank == 0) std::cout << "p = " << size << ", t = " << t << ", Game Time = " << end-start << "[s]" << std::endl;
+    MPI_Finalize();
 }
