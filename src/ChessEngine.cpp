@@ -213,7 +213,10 @@ void ChessEngine::playBestMove(GameState &gs, bool useAlphaBeta) {
   
   // Make global best move
   Move globalBestMove = unpackMove(globalBestMoveBuf);
+
+  #pragma omp single
   if (rank_ == 0){std::cout << uci::moveToSan(gs.getBoard(), globalBestMove) << "\n";}
+  
   gs.getBoard().makeMove(globalBestMove);
 } //getBestMove
 
