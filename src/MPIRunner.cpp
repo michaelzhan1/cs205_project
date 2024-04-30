@@ -21,6 +21,11 @@ int main (int argc, char* argv[]) {
     while (!state.isGameOver()) {
         engine.playBestMove(state,alphaBeta);
     }
+    int t;
     double end = MPI_Wtime();
-    if (rank == 0) std::cout << "p = " << size << ", t = " << omp_get_thread_num() << ", Game Time = " << end-start << "[s]" << std::endl;
+    #pragma omp parallel
+        #pragma omp single
+        t = omp_get_num_threads();
+    
+    if (rank == 0) std::cout << "p = " << size << ", t = " << t << ", Game Time = " << end-start << "[s]" << std::endl;
 }

@@ -128,7 +128,6 @@ void ChessEngine::buildTree(GameState& gs, MoveNode& mn,
   if (currDepth == maxDepth_) 
   return;
   Movelist moves;
-  int count = 0;
   movegen::legalmoves(moves, gs.getBoard());
 
 
