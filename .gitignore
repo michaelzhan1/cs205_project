@@ -1,6 +1,7 @@
 .vscode/
 .DS_Store
 
+*.out
 *.o
 *.prof
 output.txt
@@ -9,3 +10,4 @@ abOutput.txt
 testOutput.txt
 Runner
 RunnerExternal
+MPIRunner

@@ -50,7 +50,7 @@ int GameState::getNumChildren() const {
 }
 
 /* ===== INTERACTION ===== */
-void GameState::addChild(Move m) {
+void GameState::addChild(MoveNode m) {
   children.push_back(m);
 } //move
 
