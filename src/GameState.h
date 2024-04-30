@@ -30,10 +30,8 @@ class GameState {
   
   /* ===== TREE VARIABLES ===== */
   std::vector<Move> children;
-  int getNumChildren() const;
 
   /* ===== INTERACTION ===== */
-  void addChild(MoveNode m);
   void makeMove(Move m);
   void unmakeMove(Move m);
   

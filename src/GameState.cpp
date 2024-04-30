@@ -44,16 +44,7 @@ GameState::Player GameState::getCurrPlayer() const {
     : GameState::Player::BLACK;
 } //getCurrPlayer
 
-/* ===== TREE VARIABLES ===== */
-int GameState::getNumChildren() const {
-  return children.size();
-}
-
 /* ===== INTERACTION ===== */
-void GameState::addChild(MoveNode m) {
-  children.push_back(m);
-} //move
-
 void GameState::makeMove(Move m) {
   board.makeMove(m);
 } //makeMove
