@@ -29,4 +29,4 @@ analysis:
 	$(CXX) $(CXXFLAGS) -DANALYSIS GameState.cpp ChessEngine.cpp Runner.cpp -o Runner -I//shared/software/spack/opt/spack/linux-amzn2-skylake_avx512/gcc-7.3.1/papi-6.0.0.1-jevzvgsbwnpxam5t7obqxl45ztwxwvhi/include/ -L/shared/software/spack/opt/spack/linux-amzn2-skylake_avx512/gcc-7.3.1/papi-6.0.0.1-jevzvgsbwnpxam5t7obqxl45ztwxwvhi/lib/ -lpapi
 
 mpi:
-	mpic++ $(MPIFLAGS) GameState.cpp ChessEngine.cpp MPIRunner.cpp -o MPIRunner
+	mpic++ $(MPIFLAGS) -fopenmp GameState.cpp ChessEngine.cpp MPIRunner.cpp -o MPIRunner

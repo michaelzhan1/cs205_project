@@ -1,4 +1,8 @@
 #include "ChessEngine.h"
+#include <chrono>
+#include <vector>
+#include <cmath>
+#include <omp.h>
 
 int main (int argc, char* argv[]) {
 
@@ -13,7 +17,10 @@ int main (int argc, char* argv[]) {
     ChessEngine engine = ChessEngine(depth, rank, size);
     GameState state = GameState();
 
+    double start = MPI_Wtime();
     while (!state.isGameOver()) {
         engine.playBestMove(state,alphaBeta);
-    }    
+    }
+    double end = MPI_Wtime();
+    if (rank == 0) std::cout << "p = " << size << ", t = " << omp_get_thread_num() << ", Game Time = " << end-start << "[s]" << std::endl;
 }
