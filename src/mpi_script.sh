@@ -8,4 +8,4 @@
 
 spack load gcc@13.2.0
 make mpi
-srun --ntasks $SLURM_NTASKS --cpus-per-task $SLURM_CPUS_PER_TASK --mpi=pmix ./MPIRunner 3 1
+srun --ntasks $SLURM_NTASKS --cpus-per-task $SLURM_CPUS_PER_TASK --mpi=pmix ./MPIRunner 3 1 OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
