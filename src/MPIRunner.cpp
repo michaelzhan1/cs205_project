@@ -5,7 +5,8 @@
 #include "ChessEngine.h"
 
 int main (int argc, char* argv[]) {
-    if (argc < 3) { // allow for OMP flags to be used
+    // check argument number, allowing for OMP environment variables
+    if (argc < 3) {
         std::cerr << "Usage: " << argv[0] << " <depth> <alphaBeta (0 or 1)>" << std::endl;
         return 1;
     }
@@ -19,9 +20,11 @@ int main (int argc, char* argv[]) {
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &size);
 
+    // Init
     ChessEngine engine = ChessEngine(depth, rank, size);
     GameState state = GameState();
 
+    // Run
     double start = MPI_Wtime();
     while (!state.isGameOver()) {
         engine.playBestMove(state,alphaBeta);
