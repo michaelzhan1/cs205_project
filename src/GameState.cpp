@@ -1,58 +1,87 @@
 #include "GameState.h"
 
 /* ===== CONSTRUCTORS ===== */
-GameState::GameState()
-  : children (), board ()
-{
-} //Default
+/**
+ * Default constructor
+ * @return a GameState object
+*/
+GameState::GameState() : _board() {}
 
-GameState::GameState(const GameState &g)
-  : children(), board(g.getBoardCopy())
-{
-} //Copy
+/**
+ * Copy constructor
+ * @param g a GameState object
+ * @return a copy of the GameState object
+*/
+GameState::GameState(const GameState &g) : _board(g.getBoardCopy()) {}
 
-GameState::~GameState() {
-} //Destructor
+/**
+ * Destructor
+*/
+GameState::~GameState() {}
+/* ===== END CONSTRUCTORS ===== */
+
 
 /* ===== BOARD STATE ===== */
-Board& GameState::getBoard() {
-  return board;
-} //getBoard
+/**
+ * Board getter
+ * @return a reference to the private _board object
+*/
+Board& GameState::getBoard() {return _board;}
 
-void GameState::setBoard(Board b) {
-  board = b;
-} //setBoard
+/**
+ * Board copier
+ * @return a copy of the private _board object
+*/
+Board GameState::getBoardCopy() const {return Board(_board.getFen());}
 
-Board GameState::getBoardCopy() const {
-  return Board(board.getFen());
-} //getBoard
+/**
+ * Board setter
+ * @param b a Board object
+*/
+void GameState::setBoard(Board b) {_board = b;}
 
-Bitboard GameState::getBitBoard() const {
-  return board.occ();
-} //getBitBoard
-
-uint64_t GameState::getBoardHash() const {
-  return board.hash();
-} //getBoardHash
-
+/**
+ * Check if the game is over
+ * 
+ * This is a wrapper for the isGameOver function from the chess library.
+ * 
+ * @return true if the game is over, false otherwise
+*/
 bool GameState::isGameOver() const {
-  return board.isGameOver().second != GameResult::NONE;
+  return _board.isGameOver().second != GameResult::NONE;
 } //isGameOver
 
+/**
+ * Get the current player
+ * 
+ * This is a wrapper for the sideToMove function from the chess library.
+ * 
+ * @return an Enum representing the current player
+*/
 GameState::Player GameState::getCurrPlayer() const {
-  return int(board.sideToMove()) == 0 ? GameState::Player::WHITE
-    : GameState::Player::BLACK;
+  return int(_board.sideToMove()) == 0 ? GameState::Player::WHITE
+                                      : GameState::Player::BLACK;
 } //getCurrPlayer
+/* ===== END BOARD STATE ===== */
+
 
 /* ===== INTERACTION ===== */
-void GameState::addChild(Move m) {
-  children.push_back(m);
-} //move
+/**
+ * Make a move on the board
+ * 
+ * This function is a wrapper for the Board::makeMove function
+ * from the chess library.
+ * 
+ * @param m a Move object
+*/
+void GameState::makeMove(Move m) {_board.makeMove(m);}
 
-void GameState::makeMove(Move m) {
-  board.makeMove(m);
-} //makeMove
-
-void GameState::unmakeMove(Move m) {
-  board.unmakeMove(m);
-} //makeMove
+/**
+ * Undo a move on the board
+ * 
+ * This function is a wrapper for the Board::unmakeMove function
+ * from the chess library.
+ * 
+ * @param m a Move object
+*/
+void GameState::unmakeMove(Move m) {_board.unmakeMove(m);}

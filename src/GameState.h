@@ -4,41 +4,98 @@
 #include <stdint.h>
 #include <vector>
 #include <string>
+#include "MoveNode.h"
 #include "chess-library-master/include/chess.hpp"
 
 using namespace chess;
 
+/**
+ * Class GameState
+ * Represents the state of the chess game
+*/
 class GameState {
- public:
-  /* ===== CONSTRUCTORS ===== */
-  GameState();
-  GameState(const GameState &g);
-  ~GameState();
+  public:
+    /* ===== BOARD VARIABLES ===== */
+    enum Player { WHITE, BLACK }; // Enum describing the possible players
+    /* ===== END BOARD VARIABLES ===== */
 
-  /* ===== BOARD VARIABLES ===== */
-  enum Player { WHITE, BLACK };
 
-  /* ===== BOARD STATE ===== */
-  Board& getBoard();
-  void setBoard(Board b);
-  Board getBoardCopy() const;
-  Bitboard getBitBoard() const;
-  uint64_t getBoardHash() const;
-  bool isGameOver() const;
-  Player getCurrPlayer() const;
-  
-  /* ===== TREE VARIABLES ===== */
-  std::vector<Move> children;
+    /* ===== CONSTRUCTORS ===== */
+    /**
+     * Default constructor
+     * @return a GameState object
+    */
+    GameState();
 
-  /* ===== INTERACTION ===== */
-  void addChild(Move m);
-  void makeMove(Move m);
-  void unmakeMove(Move m);
-  
-private:
-  /* ===== BOARD ===== */
-  Board board;
-}; //Class
+    /**
+     * Copy constructor
+     * @param g a GameState object
+     * @return a copy of the GameState object
+    */
+    GameState(const GameState &g);
+
+    /**
+     * Destructor
+    */
+    ~GameState();
+    /* ===== END CONSTRUCTORS ===== */
+
+
+    /* ===== BOARD STATE ===== */
+    /**
+     * Board getter
+     * @return a reference to the private _board object
+    */
+    Board& getBoard();
+
+    /**
+     * Board copier
+     * @return a copy of the private _board object
+    */
+    Board getBoardCopy() const;
+
+    /**
+     * Board setter
+     * @param b a Board object
+    */
+    void setBoard(Board b);
+
+    /**
+     * Check if the game is over
+     * @return true if the game is over, false otherwise
+    */
+    bool isGameOver() const;
+
+    /**
+     * Get the current player
+     * @return an enum of the current player
+    */
+    Player getCurrPlayer() const;
+    /* ===== END BOARD STATE ===== */
+
+
+    /* ===== INTERACTION ===== */
+    /**
+     * Make a move on the board
+     * @param m a Move object
+    */
+    void makeMove(Move m);
+
+    /**
+     * Undo a move on the board
+     * @param m a Move object
+    */
+    void unmakeMove(Move m);
+    /* ===== END INTERACTION ===== */
+
+
+  private:
+    /* ===== PRIVATE ATTRIBUTES ===== */
+    char pad;       // dummy variable. won't run without this, even if it's not used
+    Board _board;   // the current board state
+    /* ===== END PRIVATE ATTRIBUTES ===== */
+
+}; //Class GameState
 
 #endif
 
