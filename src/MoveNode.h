@@ -6,64 +6,65 @@
 
 using namespace chess;
 
+/**
+ * Class MoveNode
+ * Represents a node in the tree of possible moves
+*/
 class MoveNode {
   public:
-    /* ===== BEGIN CONSTRUCTORS ===== */
-
+    /* ===== CONSTRUCTORS ===== */
     /**
      * Default constructor
-     * @return MoveNode
+     * @return a MoveNode object
     */
     MoveNode() {}
 
     /**
      * Constructor from a chess move object
-     * @param Move m
-     * @return MoveNode
+     * @param m a chess move object
+     * @return a MoveNode object
     */
     MoveNode(Move m) : _m(m) {}
 
     /**
      * Destructor
-     * @return void
     */
     ~MoveNode() {}
-
     /* ===== END CONSTRUCTORS ===== */
-    
-    /* ===== GETTERS/SETTERS ===== */
 
+
+    /* ===== GETTERS/SETTERS ===== */
     /**
      * Move getter
-     * @return Move&, a reference to the move object
+     * @return a reference to the move object
     */
     Move& getMove() {return _m;}
 
     /**
      * Children getter
-     * @return std::vector<MoveNode>&, a reference to the vector of children
+     * @return a reference to the vector of children
     */
     std::vector<MoveNode>& getChildren() {return _children;}
     
     /**
      * Move setter
-     * @param Move m
-     * @return void
+     * @param m a move object
     */
     void setMove(Move m) {_m = m;}
 
     /**
      * Add a child to the vector of children
-     * @param MoveNode m
-     * @return void
+     * @param mn a MoveNode object
     */
-    void addChild(MoveNode m) {_children.push_back(m);}
-
+    void addChild(MoveNode mn) {_children.push_back(mn);}
     /* ===== END GETTERS/SETTERS ===== */
   
   private:
-    Move _m;
-    std::vector<MoveNode> _children;
+    /* ===== PRIVATE ATTRIBUTES ===== */
+    Move _m;                          // the associated move
+    std::vector<MoveNode> _children;  // a vector of children of this node
+    /* ===== END PRIVATE ATTRIBUTES ===== */
+
 };//Class MoveNode
 
 #endif
