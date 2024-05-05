@@ -1,3 +1,39 @@
-# High Performance Computing: Team 20
-## Alex Buzali, Sudhan Chitgopkar, Stephanie Monson, Michael Zhan
+# A Parallel Chess Engine
+**CS 205 Final Project, Team 20**</br>
+Alex Buzali (`alexbuzali@g.harvard.edu`), Sudhan Chitgopkar (`sudhanchitgopkar@g.harvard.edu`),
+Stephanie Monson (`smonson@g.harvard.edu`), Michael Zhan (`michaelzhan@g.harvard.edu`)
 
+## Building & Running
+### Implementations
+
+There are three implementations available on different branches:
+|	Implementation		|	Branch Name	|
+|---------------------|-------------|
+| Initial Serial	|	`serial_original`|
+| Serialized version of parallel | `serial_twotree`|
+| Fully parallelized	| `main`	|
+
+To run an implementation *other than the fully parallelized one*,
+1. Clone the repo:
+	- ```$ git clone git@code.harvard.edu:CS205/team20_2024.git```
+2. Switch to the branch of your choosing
+	- ```$ git switch <branch-name>```
+### Building & Running
+#### Engine v. Engine
+1. Use the `MakeFile` to compile
+2. Run the `runner` with specified flags
+    - ```sh $ ./runner 2 ab > outputfile.txt``` runs with `depth` = 2 and $\alpha-\beta$ pruning enabled
+
+> [!NOTE]
+> `Make` commands may be different across branches and implementations
+
+> [!WARNING]
+> Running at `depth` 5+ may take a significant amount of time
+
+#### Engine v. External Player
+To play against the engine (or have it play against a different engine),
+1. Switch to the `serial_original` implementation 
+2. Run `make external`
+
+> [!NOTE]
+> `make external` defaults to `depth` 3 **without** $\alpha-\beta$ pruning. This can be modified in the `MakeFile`
