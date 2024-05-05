@@ -6,12 +6,12 @@ Stephanie Monson (`smonson@g.harvard.edu`), Michael Zhan (`michaelzhan@g.harvard
 ## Building & Running
 ### Implementations
 
-There are three implementations available on different branches:
-|	Implementation		|	Branch Name	|
-|---------------------|-------------|
-| Initial Serial	|	`serial_original`|
-| Serialized version of parallel | `serial_twotree`|
-| Fully parallelized	| `main`	|
+There are three implementations available in different releases and on different branches:
+|	Implementation		|	Branch Name	|   	Release Name	|
+|---------------------|-------------|---------------|
+| Initial Serial	|	`serial_original`| `parallel-submission-v.1.0.0` |	
+| Serialized version of parallel | `serial_twotree`| `parallel-serialized-submission-v.1.0.0` |
+| Fully parallelized	| `main`	| `serial-submission-v.1.0.0` |
 
 To run an implementation *other than the fully parallelized one*,
 1. Clone the repo:
