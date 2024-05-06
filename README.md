@@ -22,6 +22,7 @@ To run an implementation *other than the fully parallelized one*,
 #### Engine v. Engine
 1. Use the `MakeFile` to compile
 2. Run the `runner` with specified flags
+	- ```sh $ mpic++ -n 2 ./MPIRunner 3 1``` runs the parallelized engine with 2 processes, `depth` = 3 and $\alpha-\beta$ pruning enabled. Alternatively, the parallelized engine can be run on the cluster by modifying `mpi_omp_script.sh` and running ```sb $ sbatch mpi_omp_script.sh```.
     - ```sh $ ./runner 2 ab > outputfile.txt``` runs with `depth` = 2 and $\alpha-\beta$ pruning enabled
 
 > [!NOTE]
